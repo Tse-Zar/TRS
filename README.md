@@ -1,10 +1,14 @@
 # TRS - Tsezar Reaible System
 
-## ---
+Microkernel system for x86_64 architecture
 
-### About system
+![X86_64](https://shields.io)
+![C](https://shields.io)
+![Assembler](https://shields.io)
 
-#### Engineering project aimed at developing a stable microkernel/hybrid operating system based on the x86_64 architecture. Languages used: C - main language and NASM - working with hardware capabilities x86_64. Development start - September 3, 2026
+About system
+
+Engineering project aimed at developing a stable microkernel/hybrid operating system based on the x86_64 architecture. Languages used: C - main language and NASM - working with hardware capabilities x86_64. Development start - September 3, 2026
 
 ## Current system screen
 

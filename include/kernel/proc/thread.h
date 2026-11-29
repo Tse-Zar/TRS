@@ -6,9 +6,8 @@
 
 #define KSTACK_PAGES 4
 #define MAX_THREADS  128
-#define MSG_WORDS    8
+#define IPC_MSG_WORDS    8
 #define IPC_MAX_CAPS 16
-#define IPC_REGS_FOR_MSG 8
 
 typedef enum {
     TH_FREE = 0,
@@ -42,7 +41,7 @@ typedef struct thread {
     struct {
         uint   label;
         uint   sender_tid;
-        ullong regs[MSG_WORDS];
+        ullong regs[IPC_MSG_WORDS];
         uint   valid;
     } ipc_recv;
 
