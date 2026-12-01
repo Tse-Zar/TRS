@@ -36,14 +36,14 @@ typedef struct {
     uint           y;           // ^^^^
     uint           fg_color;    // foreground color
     uint           bg_colot;    // background color
-    word_t         text_ptr;    // pointer to text
+    //word_t         text_ptr;    // pointer to text
     uint           text_len;    // length of text
-    word_t         reserved;    // aligment =( maybe there is something useful
+    //word_t         reserved;    // aligment =( maybe there is something useful
 } __attribute__((packed)) dsp_msg_t; // 8 words structure (for fastpath)
 
 /* --- dsp handler state --- */
 typedef struct {
-    ipc_cap_t ep;
+    //ipc_cap_t ep;
     thread_t* handler_th;
     uint      width;
     uint      height;
@@ -65,7 +65,7 @@ int dsp_handler_set_cursor(uint x, uint y);
 int dsp_handler_clear(void);
 int dsp_hanldler_flip(void);
 
-void dsp_handler_callback(dsp_msg_t* msg, ipc_err_t result);
+//void dsp_handler_callback(dsp_msg_t* msg, ipc_err_t result);
 
 
 #endif // DSP_HANDLER
