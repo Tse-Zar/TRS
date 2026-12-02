@@ -28,6 +28,14 @@ static void wrmsr(uint msr, ullong v) {
     __asm__ volatile("wrmsr" :: "c"(msr), "a"((uint)v), "d"((uint)(v >> 32)));
 }
 
+static int range_check(ullong addr) {
+    if(addr < USER_BASE || addr > USER_TOP) {
+        return -1;
+    }
+
+    return 0;
+}
+
 typedef struct {
     char          name[ABI_NAME_MAX + 1];
     uint  size;
@@ -64,11 +72,25 @@ _regs_t* syscall_dispatch(_regs_t* reg) {
 void syscall_handler(_regs_t* reg) {
     switch (reg->rax) {
         case SYS_WRITE:
-            if(!reg->rdx) return;
-            dsp_print((const char*)reg->rdx);
+            if(!reg->rdx || range_check(reg->rdx)) {
+                reg->rax = -2;
+                return;
+            }
+
+            const char* str = (const char*)reg->rdx;
+            if(!str){
+                reg->rax = -1;
+                return;
+            }
+            dsp_print(str);
             break;
 
         case SYS_READ: {
+            if(!reg->rdx || range_check(reg->rdx) || !reg->rdi) {
+                reg->rax = -2;
+                return;
+            }
+
             char* buf = (char*)reg->rdx;
             ullong len = (ullong)reg->rdi;
 
@@ -112,22 +134,44 @@ void syscall_handler(_regs_t* reg) {
             break;
         }
         case SYS_SET_COL: {
+            if(!reg->rdx || !reg->rdi) {
+                reg->rax = -2;
+                return;
+            }
+
             dsp_set_color((ullong)reg->rdx, (ullong)reg->rdi);
             break;
         }
         case SYS_SET_CRSR: {
+            if(!reg->rdx || !reg->rdi) {
+                reg->rax = -2;
+                return;
+            }
+
             dsp_set_cursor((ullong)reg->rdx, (ullong)reg->rdi);
             break;
         }
         case SYS_OPENDIR: {
+            if(!reg->rdx) {
+                reg->rax = -2;
+                return;
+            }
             const char* path = (const char*)reg->rdx;
             reg->rax = (ullong)(long long)(path ? fat32_dir_open(path) : FAT_ERR_PARAM);
             break;
         }
         case SYS_READDIR: {
+            if(!reg->rdx || !reg->rdi || range_check(reg->rdi) || range_check(reg->rdx)) {
+                reg->rax = -2;
+                return;
+            }
+
             int slot = (int)(long long)reg->rdx;
             AbiDirInfo* out = (AbiDirInfo*)reg->rdi;
-            if(!out) { reg->rax = (ullong)(long long)FAT_ERR_PARAM; break; }
+            if(!out) {
+                reg->rax = (ullong)(long long)FAT_ERR_PARAM;
+                break;
+            }
             DirInfo info;
             int rc = fat32_dir_read(slot, &info);
             if(rc != FAT_ERR_NONE) {
@@ -144,11 +188,21 @@ void syscall_handler(_regs_t* reg) {
             break;
         }
         case SYS_CLOSEDIR: {
+            if(!reg->rdx) {
+                reg->rax = -2;
+                return;
+            }
+
             int slot = (int)(long long)reg->rdx;
             reg->rax = (ullong)(long long)fat32_dir_close(slot);
             break;
         }
         case SYS_DELAY: {
+            if(!reg->rdx) {
+                reg->rax = -2;
+                return;
+            }
+
             ullong ms = (ullong)reg->rdx;
             ullong t  = (ms * timer_hz() + 999) / 1000;
 
@@ -157,6 +211,11 @@ void syscall_handler(_regs_t* reg) {
             break;
         }
         case SYS_START_PROC: {
+            if(!reg->rdx) {
+                reg->rax = -2;
+                return;
+            }
+
             reg->rax = (ullong)(long long)start_proc((const char*)reg->rdx);
             break;
         }

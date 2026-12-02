@@ -7,3 +7,4 @@ compile_commands.json
 *build/
 *.log
 *.yaml
+docs/r*
