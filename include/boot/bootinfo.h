@@ -23,7 +23,7 @@
 #define MM_CODE   (PTE_P | PTE_WR)
 #define MM_DATA   (PTE_P | PTE_WR | PTE_NX)
 #define MM_DEV    (PTE_P | PTE_WR | PTE_NX | PTE_PCD)
-#define MM_UCODE  (PTE_P | PTE_WR | PTE_US)
+#define MM_UCODE  (PTE_P | PTE_US)
 #define MM_UDATA  (PTE_P | PTE_WR | PTE_NX | PTE_US)
 
 #define KROUND_UP(x, a) (((x) + ((a) - 1)) & ~((a) - 1))

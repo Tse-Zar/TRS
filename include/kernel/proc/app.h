@@ -13,8 +13,8 @@
 #define DEV_TOP         0x0000004000000000ULL
 
 #define USER_STACK_SIZE (64 * 1024)
-#define USER_CODE_FLAGS (PTE_US | PTE_P | PTE_WR)
-#define USER_DATA_FLAGS (PTE_US | PTE_P | PTE_WR)
+#define USER_CODE_FLAGS (MM_UCODE)
+#define USER_DATA_FLAGS (MM_UDATA)
 
 /* --- PROgrams error codes --- */
 #define PRO_OK           0
@@ -23,14 +23,16 @@
 #define PRO_ERR_NOMEM   -3
 #define PRO_ERR_TOLARGE -4
 
+// soon
 typedef struct {
     uint magic;
     uint mem_pages;
     uint entry_off;
     char         name[PRO_NAME_MAX];
-} __attribute__((packed))pro_hdr_t; // soon
+} __attribute__((packed))pro_hdr_t;
 
 #define PRO_HDR_SIZE sizeof(pro_hdr_t)
 
 int start_proc(const char* path);
+
 #endif // APP_H
