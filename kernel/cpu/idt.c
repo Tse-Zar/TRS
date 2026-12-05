@@ -85,7 +85,7 @@ _regs_t* isr_dispatcher(_regs_t *reg) {
 
     if(reg->int_no < 32) {
         if((reg->cs & 3) == 3) {
-            //thread_exit(-(int)reg->int_no);
+            thread_exit(-(int)reg->int_no);
             return reg; //sched_on_irq(reg);
         }
 

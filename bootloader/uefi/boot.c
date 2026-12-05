@@ -39,7 +39,7 @@ static unsigned long long _bmap_pages, _bmap_phys;
 static unsigned long long _total_pages, _ram_top;
 
 static EFI_MEMORY_DESCRIPTOR* _mmap;
-static unsigned long long _mmap_size, _mmap_dsize, _mmap_key, _mmap_phys, _mmap_buf_pages;
+static unsigned long long _mmap_size, _mmap_dsize, _mmap_phys, _mmap_buf_pages;
 static unsigned long long _kern_phys, _kern_pages, _kern_code_pages, _kern_entry, _kern_size;
 static unsigned long long _stack_phys, _stack_top;
 static unsigned long long _bi_phys, _img_base, _img_pages;
@@ -529,7 +529,7 @@ efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE* SystemTable) {
     _bootinfo.identity_base = 0;
     _bootinfo.kern_base     = KERNEL_VBASE;
     _bootinfo.kern_size     = _kern_size;
-    _bootinfo.high_half    = 1;
+    _bootinfo.high_half     = 1;
     _bootinfo.bitmap_vaddr  = PMMBMP_VBASE;
     _bootinfo.bitmap_size   = _bmap_pages * PG;
     _bootinfo.mmap_paddr    = _mmap_phys;
@@ -549,3 +549,10 @@ efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE* SystemTable) {
     tramp((unsigned long long)(UINTN)_pml4, _kern_entry, _bi_phys, _kern_phys, _stack_top);
     return EFI_SUCCESS;
 }
+
+
+/* !C & !B     !C & K       !K & C
+C
+B
+K
+*/

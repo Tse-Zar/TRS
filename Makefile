@@ -21,6 +21,15 @@ DD      := dd
 TRUNC   := truncate
 CP      := cp
 
+# ---------------- verbosity ----------------
+ifeq ($(V),1)
+    Q :=
+    ECHO := @:
+else
+    Q := @
+    ECHO := @printf "  %-8s %s\n"
+endif
+
 # ---------------- gnu-efi (loader only) ----------------
 GNUEFI_DIRS ?= /usr/lib /usr/lib64 /usr/lib/gnuefi /usr/lib64/gnuefi
 EFICRT0 := $(firstword $(wildcard $(addsuffix /crt0-efi-x86_64.o,$(GNUEFI_DIRS))))
@@ -142,6 +151,7 @@ UNIV_ASM := programs/univ/univ.asm
 
 FONT_PSF := ter-v32b.psf
 
+
 # ---------------- object lists ----------------
 KOBJ := $(patsubst %.c,$(KBUILD)/%.o,$(K_SRC)) \
         $(patsubst %.asm,$(KBUILD)/%.o,$(K_ASM)) \
@@ -211,24 +221,23 @@ help:
 # =============================================================
 
 $(DIRS):
-	mkdir -p $@
-
+	$(Q)mkdir -p $@
 # --- kernel: .c → .o (KCFLAGS) ---
 $(KBUILD)/%.o: %.c | $(DIRS)
 	@mkdir -p $(dir $@)
-	$(CC) $(KCFLAGS) -c $< -o $@
+	$(ECHO) "CC" $@
+	$(Q)$(CC) $(KCFLAGS) -c $< -o $@
 
 # kernel/mem/security.c — defines __stack_chk_fail, no SSP
 $(KBUILD)/kernel/mem/security.o: kernel/mem/security.c | $(DIRS)
 	@mkdir -p $(dir $@)
-	$(CC) $(KCFLAGS_NOSSP) -c $< -o $@
+	$(ECHO) "CC" $@
+	$(Q)$(CC) $(KCFLAGS_NOSSP) -c $< -o $@
 
 # --- kernel: .asm → .o ---
 $(KBUILD)/%.o: %.asm | $(DIRS)
 	@mkdir -p $(dir $@)
 	$(NASM) -f elf64 $< -o $@
-
-# --- common libc (shared by kernel + apps) ---
 $(KBUILD)/libc/%.o: libc/%.c | $(DIRS)
 	@mkdir -p $(dir $@)
 	$(CC) $(KCFLAGS_NOSSP) -c $< -o $@
@@ -236,7 +245,8 @@ $(KBUILD)/libc/%.o: libc/%.c | $(DIRS)
 # --- bootloader ---
 $(KBUILD)/boot/%.o: bootloader/uefi/%.c | $(DIRS)
 	@mkdir -p $(dir $@)
-	$(CC) $(BCFLAGS) -c $< -o $@
+	$(ECHO) "CC" $@
+	$(Q)$(CC) $(BCFLAGS) -c $< -o $@
 
 $(KBUILD)/boot/%.o: bootloader/uefi/%.asm | $(DIRS)
 	@mkdir -p $(dir $@)
@@ -277,18 +287,18 @@ $(TERM_PRO): $(TERM_ELF)
 	$(OBJCOPY) -O binary --remove-section=.bss $< $@
 
 # --- universal app ---
-$(ABUILD)/programs/univ/%.o: programs/univ/%.c | $(DIRS)
-	@mkdir -p $(dir $@)
-	$(CC) $(TCFLAGS) -c $< -o $@
+#$(ABUILD)/programs/univ/%.o: programs/univ/%.c | $(DIRS)
+#	@mkdir -p $(dir $@)
+#	$(CC) $(TCFLAGS) -c $< -o $@
 
-$(ABUILD)/programs/univ/%.o: programs/univ/%.asm | $(DIRS)
-	@mkdir -p $(dir $@)
-	$(NASM) -f elf64 $< -o $@
+#$(ABUILD)/programs/univ/%.o: programs/univ/%.asm | $(DIRS)
+#	@mkdir -p $(dir $@)
+#	$(NASM) -f elf64 $< -o $@
 
-$(UNIV_ELF): $(UNIV_OBJ) | $(DIRS)
-	$(LD) $(CARLDFLAGS) $^ -o $@
+#$(UNIV_ELF): $(UNIV_OBJ) | $(DIRS)
+#	$(LD) $(CARLDFLAGS) $^ -o $@
 
-$(UNIV_PRO): $(UNIV_ELF)
+#$(UNIV_PRO): $(UNIV_ELF)
 	$(OBJCOPY) -O binary --remove-section=.bss $< $@
 
 # --- font embed ---
@@ -302,7 +312,7 @@ $(ABUILD)/libc/%.o: libc/%.c | $(DIRS)
 	$(CC) $(TCFLAGS) -c $< -o $@
 
 # --- disk image ---
-$(DISK): $(BOOT_EFI) $(KERN_BIN) $(TERM_PRO) $(UNIV_PRO) | $(DIRS)
+$(DISK): $(BOOT_EFI) $(KERN_BIN) $(TERM_PRO) | $(DIRS) #$(UNIV_PRO) | $(DIRS)
 	@echo "[disk] GPT + FAT32 ESP -> $@"
 	rm -f $(ESP_IMG)
 	$(MKFAT) -F32 -C $(ESP_IMG) $(ESP_KB)
@@ -316,7 +326,7 @@ $(DISK): $(BOOT_EFI) $(KERN_BIN) $(TERM_PRO) $(UNIV_PRO) | $(DIRS)
 	$(MCOPY) -i $(ESP_IMG) $(BOOT_EFI)  ::/EFI/BOOT/BOOTX64.EFI
 	$(MCOPY) -i $(ESP_IMG) $(KERN_BIN)  ::/space/sys/kern/kernel.bin
 	$(MCOPY) -i $(ESP_IMG) $(TERM_PRO)  ::/space/sys/term.pro
-	$(MCOPY) -i $(ESP_IMG) $(UNIV_PRO)  ::/space/user/univ.pro
+#	$(MCOPY) -i $(ESP_IMG) $(UNIV_PRO)  ::/space/user/univ.pro
 	$(DD) if=$(ESP_IMG) of=$(DISK) bs=$(ESP_OFF) seek=1 conv=notrunc status=none
 	@echo "[disk] done: $@"
 
@@ -337,6 +347,21 @@ run: $(DISK) $(RUN_VARS)
 	        -drive format=raw,media=disk,file=$(DISK)
 
 log: $(DISK) $(RUN_VARS)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	GDK_BACKEND=x11 $(QEMU) -m 512M -serial file:serial.log -no-reboot -no-shutdown \
 		-d int,cpu_reset -D qemu.log $(RUN_FLAGS) \
 		-drive format=raw,media=disk,file=$(DISK)

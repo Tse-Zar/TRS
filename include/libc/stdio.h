@@ -2,12 +2,13 @@
 #define STDIO_H
 
 #include <types.h>
+#include <stdarg.h>
 
 typedef struct {
     const char* name;
 } FILE;
 
-void printf(const char* str);
+void printf(const char* format, ...);
 uint scanf(char* buf, ullong len);
 
 void delay_ms(ullong ms);

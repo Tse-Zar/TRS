@@ -1,8 +1,37 @@
 #include <stdio.h>
 #include <syscall.h>
+#include <stdarg.h>
+#include <string.h>
 
-void printf(const char *str) {
-    syscall1(SYS_WRITE, (void*)str);
+void printf(const char* format, ...) {
+    if(!strlen(format)) {
+        return;
+    }
+
+    va_list args;
+    va_start(args, format);
+
+    char msg[101];
+    ullong len = 0;
+    while(*format) {
+        while(*format != '%') {
+            if(len < strlen(msg))
+                msg[len++] = *format++;
+            else {
+                syscall1(SYS_WRITE, (void*)msg);
+                len = 0;
+            }
+        }
+
+        format++;
+        switch (*format) {
+            case 'd': {
+                int n = va_arg(args, int);
+                syscall1(SYS_WRITE, (void*)&n);
+                break;
+            }
+        }
+    }
 }
 
 uint scanf(char *buf, ullong len) {

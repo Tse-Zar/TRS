@@ -82,7 +82,11 @@ void syscall_handler(_regs_t* reg) {
                 reg->rax = -1;
                 return;
             }
-            dsp_print(str);
+            while(*str++) {
+                if('0' <= *str && *str <= '9') {
+
+                }
+            }
             break;
 
         case SYS_READ: {
