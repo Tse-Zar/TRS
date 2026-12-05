@@ -9,8 +9,8 @@
 /* --- pseudo-rand --- */
 #include "../pcg/pcg.h"
 
-
 /* --- process --- */
 int process_start(const char* name);
+unsigned long long get_ticks(void);
 
 #endif //STDLIB_H

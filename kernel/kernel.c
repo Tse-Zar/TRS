@@ -24,7 +24,7 @@
 #include <panic.h>
 #include <sys.h>
 #include <app.h>
-//#include <process.h>
+#include <timer.h>
 
 boot_info_t _boot;
 
@@ -80,6 +80,11 @@ void kmain(boot_info_t* bi) {
 
     PRINT_STATUE
     dsp_print("Memory initialized. ");
+    YES
+
+    timer_init();
+    PRINT_STATUE
+    dsp_print("Timer initialized");
     YES
 
     PRINT_STATUE

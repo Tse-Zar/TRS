@@ -77,10 +77,10 @@ static int irq_is_spurious(unsigned irq) {
 }
 
 void isr_dispatcher(_regs_t *reg) {
-    if(isr_handlers[reg->int_no]) isr_handlers[reg->int_no](reg);
+    if(isr_handlers[reg->int_no])
+        isr_handlers[reg->int_no](reg);
 
     if(reg->int_no < 32) {
-
         kpanic_regs(reg, exc_names[reg->int_no]);
         return;
     }

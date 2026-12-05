@@ -110,7 +110,7 @@ TBOBJ := $(BUILD)/boot/tramp.o
 
 TSRC := $(wildcard terminal/*.c)
 TASM := $(wildcard terminal/*.asm)
-TLIB_SRC := libc/string.c libc/stdio.c libc/syscall.c libc/dirent.c libc/stdlib.c
+TLIB_SRC := libc/string.c libc/stdio.c libc/syscall.c libc/dirent.c libc/stdlib.c libc/pcg/pcg.c
 TLIB     := $(patsubst libc/%.c,$(BUILD)/app_libc/%.o,$(TLIB_SRC))
 
 TOBJ := $(patsubst %.c,$(BUILD)/%.o,$(TSRC)) \

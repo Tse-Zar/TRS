@@ -14,3 +14,7 @@ uint32_t rand(pcg32_random_t* rng) {
 int process_start(const char *name) {
     return (int)syscall1(SYS_START_PROC, (void*)name);
 }
+
+unsigned long long get_ticks(void) {
+    return syscall1(SYS_GET_TICKS, NULL);
+}

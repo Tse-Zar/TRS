@@ -5,6 +5,7 @@
 #include <fat32.h>
 #include <string.h>
 #include <app.h>
+#include <timer.h>
 
 #define ABI_NAME_MAX 32
 
@@ -121,9 +122,8 @@ void syscall_handler(_regs_t* reg) {
             reg->rax = (unsigned long long)(long long)start_proc((const char*)reg->rdx);
             break;
         }
-        case SYS_FRAME_FLIP: {
-            dsp_flip();
-            reg->rax = 0;
+        case SYS_GET_TICKS: {
+            reg->rax = get_ticks();
             break;
         }
         default:
