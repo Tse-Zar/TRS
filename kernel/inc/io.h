@@ -15,7 +15,7 @@ static inline void outb(unsigned short port, unsigned char byte) {
 static inline unsigned short inw(unsigned short port) {
     unsigned short word;
     __asm__ volatile("inw %1, %0" : "=a"(word) : "Nd"(port));
-    
+
     return word;
 }
 

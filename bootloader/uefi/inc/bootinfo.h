@@ -60,7 +60,7 @@ typedef enum {
 typedef struct {
     unsigned long long base;
     unsigned long long size;
-    
+
     unsigned int width;
     unsigned int height;
     unsigned int pitch;
@@ -81,7 +81,7 @@ typedef struct {
 
     unsigned long long stack_top;
     unsigned long long identity_base;
-    
+
     unsigned long long kern_size;
     unsigned long long kern_base;
     unsigned long long kern_paddr;

@@ -78,10 +78,10 @@ void kpanic_regs(const _regs_t *reg, const char *msg) {
     dsp_print("\n  "); field("rip", reg->rip);
     dsp_print("\n  "); field("cs", reg->cs);
     dsp_print("\n  "); field("rflags", reg->rflags);
-    
+
     dsp_print("\n  "); field("ss", reg->ss);
     dsp_print("\n  "); field("rsp", reg->rsp);
-    
+
     if(reg->int_no == 14) {
         unsigned long long cr2;
         __asm__ volatile("mov %%cr2, %0" : "=r"(cr2));

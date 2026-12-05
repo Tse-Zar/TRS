@@ -51,7 +51,7 @@ static void dbg(char c) {
 void kmain(boot_info_t* bi) {
     dbg('K');
     memcpy(&_boot, bi, sizeof(boot_info_t));
-    
+
     /* --- inits --- */
     gdt_init();
     pic_remap(IRQ_BASE);
@@ -73,7 +73,7 @@ void kmain(boot_info_t* bi) {
     PRINT_STATUE
     dsp_print("IDT initialized. ");
     YES
-    
+
     PRINT_STATUE
     dsp_print("PIC remaped. ");
     YES
@@ -158,12 +158,12 @@ void kmain(boot_info_t* bi) {
     dsp_set_color(_Yantar, _Crust);
     dsp_print("START TERMINAL..\n");
     dsp_print("Press any key for work!");
-    
+
     stream_t* kb = kbd_get_stream();
     char c = 0;
     while(1) {
         if(stream_try_read(kb, &c, 1)) break;
-        __asm__ volatile("pause"); 
+        __asm__ volatile("pause");
     }
 
     dsp_set_color(_Yantar, _TermBG);

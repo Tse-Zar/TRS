@@ -4,7 +4,7 @@
     ======================================
     = KEYBOARD DRIVE: read kb_port to -- =
     = --------------------------- iofile =
-    ====================================== 
+    ======================================
 */
 
 #include <stream.h>
@@ -24,7 +24,7 @@ static const char scancode_map[58][2] = {
     [0x13] = {'r','R'}, [0x14] = {'t','T'}, [0x15] = {'y','Y'},
     [0x16] = {'u','U'}, [0x17] = {'i','I'}, [0x18] = {'o','O'},
     [0x19] = {'p','P'}, [0x1A] = {'[','{'}, [0x1B] = {']','}'},
-    [0x1C] = {'\n','\n'}, 
+    [0x1C] = {'\n','\n'},
     [0x1E] = {'a','A'}, [0x1F] = {'s','S'}, [0x20] = {'d','D'},
     [0x21] = {'f','F'}, [0x22] = {'g','G'}, [0x23] = {'h','H'},
     [0x24] = {'j','J'}, [0x25] = {'k','K'}, [0x26] = {'l','L'},
@@ -46,7 +46,7 @@ stream_t* kbd_get_stream(void) { return &kb_stream; }
 void kb_init(void) {
     stream_init(&kb_stream, ST_READ);
     irq_install(IRQ_KBD_LINE, kb_irq_handler);
-    
+
     while(inb(KB_COM_PORT) & 0x01) inb(KB_DATA_PORT);
 
     pic_unmask(1);
@@ -87,6 +87,6 @@ void kb_irq_handler(_regs_t* reg) {
             kb_stream.overflow++;
         }
     }
-    
+
     return;
 }

@@ -7,7 +7,7 @@ $ Текущая версия: **0.0.8**
 
 # O CИСТЕМЕ
 
-- SOON 
+- SOON
 
 
 ## Структура проекта
@@ -17,7 +17,7 @@ TRS/
 ├── bootloader/   # текущий загрузчик - UEFI
 ├── kernel/       # ядро и драйвера
 ├── libc/         # freestanding-библиотека: mem, string, mutex
-├── terminal/     # терминал 
+├── terminal/     # терминал
 ├── trfs/         # файловая система
 ├── base/         # базовые программы
 └── Makefile      # сборка, запуск и отладка
@@ -52,4 +52,4 @@ sudo dnf install nasm gnu-efi edk2-ovmf parted dosfstools mtools qemu-kvm
 ```
 
 ## Дополнение:
-### [FAT32](https://github.com/strawberryhacker/fat32.git) взят у strawberryhacker 
+### [FAT32](https://github.com/strawberryhacker/fat32.git) взят у strawberryhacker

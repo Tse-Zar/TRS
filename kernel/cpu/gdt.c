@@ -36,7 +36,7 @@ static void gdt_set_tss(int i) {
     gdt[i].limit_low = (unsigned short)(limit & 0xFFFF);
     gdt[i].base_low  = (unsigned short)(base & 0xFFFF);
     gdt[i].base_mid  = (unsigned char)((base >> 16) & 0xFF);
-    gdt[i].access    = 0x89; 
+    gdt[i].access    = 0x89;
     gdt[i].flags     = (unsigned char)((limit >> 16) & 0x0F);
     gdt[i].base_high = (unsigned char)((base >> 24) & 0xFF);
 

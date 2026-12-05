@@ -27,7 +27,7 @@ void dsp_flip(void) {
     if(!back.base || !fb.base || back.base == fb.base) return;
 
     unsigned long long bytes = fb.size;
-    if(!bytes) 
+    if(!bytes)
         bytes = (unsigned long long)fb.pitch * fb.height;
 
     memcpy((void*)fb.base,(void*)back.base, bytes);
@@ -44,7 +44,7 @@ static void check_scroll_or_new_line(void) {
         unsigned long long total_fb = back.height * back.pitch / 4;
         unsigned int line = font->height * back.pitch / 4;
         memmove(dst, ((unsigned int*)back.base + line), (total_fb - line) * sizeof(unsigned int));
-        
+
         for(unsigned int i = 1; i <= line; ++i) {
             dst[total_fb - i] = bg;
         }
@@ -74,15 +74,15 @@ void dsp_init(framebuf_info_t framebuffer) {
     back = framebuffer;
 
     unsigned long long bytes = fb.size;
-    if(!bytes) 
+    if(!bytes)
         bytes = (unsigned long long)fb.pitch * fb.height;
 
     back.base = (unsigned long long)alloc_pages(bytes / PAGE_SIZE);
-    if(!back.base) {
+    if(1) {
         back = fb;
     }
 
-    dsp_clear();    
+    dsp_clear();
 }
 
 /* display print decimal number */

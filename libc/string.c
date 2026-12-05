@@ -68,7 +68,7 @@ void* memmove(void* dst, const void* src, size_t len) {
         unsigned char* d = (unsigned char*)dst + len;
         unsigned char* s = (unsigned char*)src + len;
         while(len--) *--d = *--s;
-        
+
         return dst;
     } else if(dst < src) {
         return memcpy(dst, src, len);
@@ -114,7 +114,7 @@ int strcmp(const char* a, const char* b) {
 
 int strncmp(const char* a, const char* b, size_t len) {
     if(len == 0) return 0;
-    
+
     while(len-- && (*a != '\0' && *b != '\0')) {
         if(*a != *b) break;
         a++;
@@ -148,7 +148,7 @@ char* strrchr(const char *str, int ch) {
 
 char* strcpy(char *dst, const char *src) {
     if(!dst || !src) return NULL;
-    
+
     char* ptr = dst;
 
     while((*dst++ = *src++)) {}

@@ -50,7 +50,7 @@ static int build_app_path(char* out, unsigned int cap, const char* cwd, const ch
         while(*ext && n + 1 < cap) {
             out[n++] = *ext++;
         }
-        out[n] = '\0';     
+        out[n] = '\0';
     }
 
     return 0;
@@ -107,7 +107,7 @@ static void command_parser(char* com) {
             strcat(path, current);
         }
         wh(path);
-        
+
     } else if(strcmp(argv[0], "cd") == 0) {
         if(argc < 2) {
             strcpy(current, "space/user");
@@ -180,6 +180,6 @@ int main() {
         command_parser(command);
         printf("\n");
     }
-    
+
     return 0;
 }

@@ -15,6 +15,6 @@ unsigned int syscall2(int call, void* one, void* two) {
                       : "=a"(ret)
                       : "a"(call), "d"(one), "D"(two)
                       : "memory");
-    
+
     return ret;
 }

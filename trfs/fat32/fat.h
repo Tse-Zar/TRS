@@ -79,7 +79,7 @@ typedef struct Fat
   uint32_t clust_cnt;
   uint32_t info_sect;
   uint32_t fat_sect[2];
-  uint32_t data_sect;  
+  uint32_t data_sect;
   uint32_t root_clust;
   uint32_t last_used;
   uint32_t free_cnt;

@@ -51,7 +51,7 @@ int wh(const char* current) {
 
 int help(void) {
     printf("\n>> W3lc0m3 t0 t3rm h3lp <<\n------------------------------------------------------\n");
-    
+
     for(int i = 0; i < COMANDS_COUNT; ++i) {
         printf("- "); printf(comand_name[i]);
         printf("\t # "); printf(comand_disc[i]);

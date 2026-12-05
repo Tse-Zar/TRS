@@ -202,7 +202,7 @@ static void encode_timestamp(uint16_t* date, uint16_t* time)
 {
   Timestamp ts;
   fat_get_timestamp(&ts);
-  
+
   *date = ((ts.year - 1980) & 0x3f) << 9 | (ts.month & 0xf) << 5 | (ts.day & 0x1f);
   *time = ((ts.sec / 2) & 0x1f) | (ts.min & 0x3f) << 5 | (ts.hour & 0x1f) << 11;
 }
@@ -252,7 +252,7 @@ static int update_buf(Fat* fat, uint32_t sect)
     int err = sync_buf(fat);
     if (err)
       return err;
-    
+
     if (!fat->ops.read(fat->buf, sect))
       return FAT_ERR_IO;
 
@@ -461,7 +461,7 @@ static int clust_clear(Fat* fat, uint32_t clust)
   int err = sync_buf(fat);
   if (err)
     return err;
-  
+
   uint32_t sect = clust_to_sect(fat, clust);
   memset(fat->buf, 0, 512);
 
@@ -520,7 +520,7 @@ static int dir_next(Dir* dir)
 
   if (flags & (CLUST_BAD | CLUST_FREE))
     return FAT_ERR_BROKEN;
-  
+
   if (flags & CLUST_LAST) // EOC
     return FAT_ERR_EOF;
 
@@ -587,7 +587,7 @@ static uint32_t sfn_cluster(Sfn* sfn)
 }
 
 //------------------------------------------------------------------------------
-// Only certain characters are allowed in an SFN file name. Invalid characters 
+// Only certain characters are allowed in an SFN file name. Invalid characters
 // are converted to underscore. It does not follow Windows' algorithm, using
 // ~N for duplicate names, since it relies on LFN names only.
 
@@ -598,7 +598,7 @@ static char sfn_char(char c)
   c = to_upper(c);
   if (c >= 'A' && c <= 'Z')
     return c;
-  
+
   for (int i = 0; str[i]; i++)
   {
     if (c == str[i])
@@ -654,7 +654,7 @@ static void put_lfn_name_frag(Lfn* lfn, const char* name, int len)
     lfn->raw[g_lfn_indices[i] + 0] = name[i];
     lfn->raw[g_lfn_indices[i] + 1] = 0x00;
   }
-  
+
   if (i < 13)
   {
     lfn->raw[g_lfn_indices[i] + 0] = 0x00;
@@ -673,7 +673,7 @@ static int parse_lfn_name(Dir* dir)
 {
   int err = update_buf(dir->fat, dir->sect);
   if (err) return err;
-  
+
   Lfn* lfn = dir_ptr(dir);
   g_crc = lfn->crc;
   g_len = 0;
@@ -740,7 +740,7 @@ static int dir_search(Dir* dir, const char* name, int len, Loc* loc)
 
     if (sfn_is_last(sfn))
       return FAT_ERR_EOF;
-    
+
     if (sfn_is_free(sfn))
       continue;
 
@@ -777,7 +777,7 @@ static int dir_search(Dir* dir, const char* name, int len, Loc* loc)
 static bool dir_at_root(Dir* dir)
 {
   return dir->clust == dir->fat->root_clust &&
-    dir->sect == clust_to_sect(dir->fat, dir->fat->root_clust) && 
+    dir->sect == clust_to_sect(dir->fat, dir->fat->root_clust) &&
     dir->idx == 0;
 }
 
@@ -915,7 +915,7 @@ static int dir_add(Dir* dir, const char* name, int len, uint8_t attr, uint32_t c
     err = update_buf(dir->fat, dir->sect);
     if (err)
       return err;
-    
+
     Sfn* sfn = dir_ptr(dir);
     sfn->name[0] = 0x00;
     dir->fat->flags |= FAT_BUF_DIRTY;
@@ -938,7 +938,7 @@ static int dir_add(Dir* dir, const char* name, int len, uint8_t attr, uint32_t c
     err = update_buf(dir->fat, dir->sect);
     if (err)
       return err;
-    
+
     Lfn* lfn = dir_ptr(dir);
     dir->fat->flags |= FAT_BUF_DIRTY;
 
@@ -949,7 +949,7 @@ static int dir_add(Dir* dir, const char* name, int len, uint8_t attr, uint32_t c
     lfn->crc = crc;
     lfn->type = 0;
     lfn->clust = 0;
-    
+
     err = dir_next(dir);
     if (err)
       return err;
@@ -991,7 +991,7 @@ static bool get_part_lba(uint8_t* buf, int partition, uint32_t* lba)
 
   if (mbr->part[partition].type != 0x0c) // Must be FAT32
     return false;
-  
+
   *lba = mbr->part[partition].lba;
   return true;
 }
@@ -1000,30 +1000,30 @@ static bool get_part_lba(uint8_t* buf, int partition, uint32_t* lba)
 static bool check_fat(uint8_t* buf)
 {
   Bpb* bpb = (Bpb*)buf;
-  
+
   if (bpb->jump[0] != 0xeb && bpb->jump[0] != 0xe9)
     return false;
 
   // Check if we need to be this strict.
   if (bpb->fat_cnt != 2)
     return false;
-  
+
   if (bpb->root_ent_cnt || bpb->sect_cnt_16 || bpb->sect_per_fat_16)
     return false;
-  
+
   if (bpb->info_sect != 1)
     return false;
 
   if (memcmp(bpb->fs_type, "FAT32   ", 8))
     return false;
-    
+
   if (bpb->bytes_per_sect != 512)
     return false;
-  
+
   // Only two FAT tables should exist
   if (!(bpb->ext_flags & EXT_FLAG_MIRROR) && (bpb->ext_flags & EXT_FLAG_ACT) > 1)
     return false;
-  
+
   // FAT type is determined from the count of clusters
   uint32_t sect_cnt = bpb->sect_cnt_32 - (bpb->res_sect_cnt + bpb->fat_cnt * bpb->sect_per_fat_32);
   return sect_cnt/ bpb->sect_per_clust >= 65525;
@@ -1041,15 +1041,15 @@ int probe(DiskOps* ops, int partition, uint32_t* lba)
 
   if (!get_part_lba(g_buf, partition, lba))
     return FAT_ERR_NOFAT;
-  
+
   if (!ops->read(g_buf, *lba))
     return FAT_ERR_IO;
-  
+
   return check_fat(g_buf) ? FAT_ERR_NONE : FAT_ERR_NOFAT;
 }
 
 //------------------------------------------------------------------------------
-// Probes a partition on the drive for a FAT32 file system. 
+// Probes a partition on the drive for a FAT32 file system.
 //
 // Partition 0 returns success when either:
 //  - the entire drive is formatted FAT32
@@ -1067,7 +1067,7 @@ int fat_probe(DiskOps* ops, int partition)
 //------------------------------------------------------------------------------
 // Mounts a file system. The name specifies which path is used to access it.
 // For example: mounting using 'mnt', and accessing using '/mnt/path/file.txt'.
-// Partition 0 referes to either the entire disk (absense of MBR), or to the 
+// Partition 0 referes to either the entire disk (absense of MBR), or to the
 // specified MBR partition.
 
 int fat_mount(DiskOps* ops, int partition, Fat* fat, const char* name)
@@ -1085,7 +1085,7 @@ int fat_mount(DiskOps* ops, int partition, Fat* fat, const char* name)
 
   uint32_t fat_0 = lba + bpb->res_sect_cnt;
   uint32_t fat_1 = lba + bpb->res_sect_cnt + bpb->sect_per_fat_32;
-  
+
   fat->clust_shift = __builtin_ctz(bpb->sect_per_clust);
   fat->clust_msk = bpb->sect_per_clust - 1;
   fat->clust_cnt = bpb->sect_per_fat_32 * 128;
@@ -1100,13 +1100,13 @@ int fat_mount(DiskOps* ops, int partition, Fat* fat, const char* name)
     return FAT_ERR_IO;
 
   FsInfo* info = (FsInfo*)g_buf;
-  if (info->tail_sig != FSINFO_TAIL_SIG || 
+  if (info->tail_sig != FSINFO_TAIL_SIG ||
       info->head_sig != FSINFO_HEAD_SIG ||
       info->struct_sig != FSINFO_STRUCT_SIG ||
-      info->next_free == 0xffffffff || 
+      info->next_free == 0xffffffff ||
       info->free_cnt == 0xffffffff)
     return FAT_ERR_NOFAT;
-  
+
   fat->last_used = info->next_free;
   fat->free_cnt  = info->free_cnt;
 
@@ -1160,11 +1160,11 @@ int fat_stat(const char* path, DirInfo* info)
   int err = follow_path(&dir, &path, &loc);
   if (err)
     return err;
-  
+
   int len = subpath_len(path);
   if (len)
     return FAT_ERR_PATH;
-  
+
   dir.clust = sect_to_clust(dir.fat, loc.sect);
   dir.sect = loc.sect;
   dir.idx = loc.idx;
@@ -1201,7 +1201,7 @@ int fat_unlink(const char* path)
     err = dir_advance(&tmp, 2); // . and ..
     if (err)
       return err;
-    
+
     for (;;)
     {
       err = update_buf(tmp.fat, tmp.sect);
@@ -1209,7 +1209,7 @@ int fat_unlink(const char* path)
         return err;
 
       sfn = dir_ptr(&tmp);
-      
+
       if (sfn_is_last(sfn))
         break;
 
@@ -1252,12 +1252,12 @@ int fat_file_open(File* file, const char* path, uint8_t flags)
   int err = follow_path(&dir, &path, NULL);
   if (err && err != FAT_ERR_EOF)
     return err;
-  
+
   if (err == FAT_ERR_EOF) // File does not exist
   {
     if (0 == (flags & FAT_CREATE))
       return FAT_ERR_DENIED;
-    
+
     int len = last_subpath_len(path);
     if (len == 0)
       return FAT_ERR_PATH;
@@ -1267,7 +1267,7 @@ int fat_file_open(File* file, const char* path, uint8_t flags)
     err = create_chain(dir.fat, &clust);
     if (err)
       return err;
-    
+
     err = dir_add(&dir, path, len, FAT_ATTR_ARCHIVE, clust);
     if (err)
       return err;
@@ -1296,7 +1296,7 @@ int fat_file_open(File* file, const char* path, uint8_t flags)
 }
 
 //------------------------------------------------------------------------------
-// Closes a file. Updates the directory entry if modified. Writes back the write 
+// Closes a file. Updates the directory entry if modified. Writes back the write
 // buffer if dirty.
 
 int fat_file_close(File* file)
@@ -1317,7 +1317,7 @@ int fat_file_read(File* file, void* buf, int len, int* bytes)
 
   if (0 == (file->flags & FAT_READ))
     return FAT_ERR_DENIED;
-  
+
   file->flags |= FAT_ACCESSED;
 
   while (len && file->offset < file->size)
@@ -1354,7 +1354,7 @@ int fat_file_write(File* file, const void* buf, int len, int* bytes)
 
   if (0 == (file->flags & FAT_WRITE))
     return FAT_ERR_DENIED;
-  
+
   file->flags |= FAT_MODIFIED | FAT_ACCESSED;
 
   while (len)
@@ -1385,8 +1385,8 @@ int fat_file_write(File* file, const void* buf, int len, int* bytes)
 //
 //  - Update the offset of subsequent reads and writes
 //  - Preallocate space in the file (just seek the number of bytes to allocate)
-// 
-// Seeking backwards take more time as the cluster chain (often) must be followed 
+//
+// Seeking backwards take more time as the cluster chain (often) must be followed
 // from the beginning.
 
 int fat_file_seek(File* file, int offset, int seek)
@@ -1446,7 +1446,7 @@ int fat_file_seek(File* file, int offset, int seek)
       if (err)
         return err;
     }
-    
+
     file->clust = next;
   }
 
@@ -1466,7 +1466,7 @@ int fat_file_seek(File* file, int offset, int seek)
     if (!file->fat->ops.read(file->buf, file->sect))
       return FAT_ERR_IO;
   }
-  
+
   return FAT_ERR_NONE;
 }
 
@@ -1479,7 +1479,7 @@ int fat_file_sync(File* file)
   int err;
   if (!file->fat)
     return FAT_ERR_PARAM;
-  
+
   if (!file->fat->ops.write(file->buf, file->sect))
     return FAT_ERR_IO;
 
@@ -1488,13 +1488,13 @@ int fat_file_sync(File* file)
     err = update_buf(file->fat, file->dir_sect);
     if (err)
       return err;
-    
+
     Sfn* sfn = (Sfn*)(file->fat->buf + file->dir_idx);
     file->fat->flags |= FAT_BUF_DIRTY;
 
     uint16_t date, time;
     encode_timestamp(&date, &time);
-    
+
     if (file->flags & FAT_ACCESSED)
       sfn->acc_date = date;
 
@@ -1523,7 +1523,7 @@ int fat_dir_create(Dir* dir, const char* path)
   int err = follow_path(dir, &path, NULL);
   if (err != FAT_ERR_EOF)
     return err;
-  
+
   int len = last_subpath_len(path);
   if (len == 0)
     return FAT_ERR_PATH;
@@ -1563,7 +1563,7 @@ int fat_dir_create(Dir* dir, const char* path)
   uint32_t parent = dir->sclust;
   if (parent == dir->fat->root_clust)
     parent = 0;
-  
+
   memcpy(sfn + 1, sfn, sizeof(Sfn));
   sfn[1].name[1] = '.';
   sfn[1].clust_hi = parent >> 16;
@@ -1572,7 +1572,7 @@ int fat_dir_create(Dir* dir, const char* path)
   err = dir_add(dir, path, len, FAT_ATTR_DIR, clust);
   if (err)
     return err;
-  
+
   dir_enter(dir, clust);
   return sync_fs(dir->fat);
 }
@@ -1583,7 +1583,7 @@ int fat_dir_open(Dir* dir, const char* path)
   int err = follow_path(dir, &path, NULL);
   if (err)
     return err;
-  
+
   if (dir_at_root(dir))
     return FAT_ERR_NONE;
 
@@ -1635,7 +1635,7 @@ int fat_dir_read(Dir* dir, DirInfo* info)
       err = update_buf(dir->fat, dir->sect);
       if (err)
         return err;
-      
+
       sfn = dir_ptr(dir);
       if (sfn_is_free(sfn) || g_crc != get_crc(sfn->name))
         return FAT_ERR_BROKEN;
@@ -1658,7 +1658,7 @@ int fat_dir_read(Dir* dir, DirInfo* info)
 }
 
 //------------------------------------------------------------------------------
-// Advances the directory pointer. Returns EOF when the EOF marker is hit. The 
+// Advances the directory pointer. Returns EOF when the EOF marker is hit. The
 // user should not call this after that point. Call rewind to reset the directory
 // pointer to the beginning.
 

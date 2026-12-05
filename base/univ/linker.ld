@@ -13,7 +13,7 @@ SECTIONS
     . = 0x0;
     __app_start = .;
 
-    
+
     .text : {
         *(.text.entry)
         *(.text)

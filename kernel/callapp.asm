@@ -10,7 +10,7 @@ callapp:
     push r13
     push r14
     push r15
-    
+
     mov r15, rsp
     mov rsp, rsi
     and rsp, -16
@@ -18,7 +18,7 @@ callapp:
     call rdi
 
     mov rsp, r15
-    
+
     pop r15
     pop r14
     pop r13

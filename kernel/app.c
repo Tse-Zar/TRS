@@ -16,9 +16,9 @@ int start_proc(const char *path) {
     int bytes = 0;
 
     if(!path || !*path) return 1231;
-    
+
     int rc = fat_file_open(&file, path, FAT_READ);
-    if(rc != FAT_ERR_NONE || file.size == 0) 
+    if(rc != FAT_ERR_NONE || file.size == 0)
         return -1;
 
     unsigned long long img_pages  = (file.size + PAGE_SIZE - 1)/ PAGE_SIZE;
@@ -44,7 +44,7 @@ int start_proc(const char *path) {
 
     memset((void*)loaded_addr, 0, (img_pages + APP_BSS_SLACK) * PAGE_SIZE);
     memset((void*)app_stack, 0, APP_STACK_SIZE);
-    
+
     for(unsigned long long i = 0; i < img_pages; i++) {
         make_page_executable(loaded_addr + (i * PAGE_SIZE));
     }
@@ -70,6 +70,6 @@ int start_proc(const char *path) {
     for(unsigned long long i = 0; i < APP_STACK_SIZE / PAGE_SIZE; ++i) {
         free_page((void*)(app_stack + (i * PAGE_SIZE)));
     }
-    
+
     return 0;
 }

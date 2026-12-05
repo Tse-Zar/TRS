@@ -17,7 +17,7 @@ typedef struct {
     unsigned short     io_base;
     unsigned short     ctrl_base;
     unsigned char      drive;
-    unsigned char      present;     
+    unsigned char      present;
 } disk_t;
 
 int disk_init(void);
@@ -27,4 +27,4 @@ const disk_t* disk_get(unsigned int id);
 
 int read_disk(unsigned int id, unsigned long long lba, unsigned int count, void* buf);
 int write_disk(unsigned int id, unsigned long long lba, unsigned int count, const void* buf);
-#endif // DISK_H 
+#endif // DISK_H

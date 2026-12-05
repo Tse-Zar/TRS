@@ -113,7 +113,7 @@ void syscall_handler(_regs_t* reg) {
                     __asm__ volatile(""::: "memory");
                 }
             }
-            
+
             reg->rax = 0;
             break;
         }

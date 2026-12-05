@@ -14,7 +14,7 @@ void pmm_init(boot_info_t *bi) {
     bitmap = (unsigned long long*)(bi->bitmap_vaddr);
     total_pages = bi->total_pages;
 
-    if((total_pages + 7) >> 3 > bi->bitmap_size) 
+    if((total_pages + 7) >> 3 > bi->bitmap_size)
         total_pages = (bi->bitmap_size * 8) & ~63ULL;
 
     for(unsigned long long p = 0; p < total_pages; ++p) {
@@ -63,7 +63,7 @@ void make_page_executable(unsigned long long vaddr) {
     unsigned long long* pdpt = (unsigned long long*)(pml4[pml4_idx] & 0x000FFFFFFFFFF000ULL);
 
     if (!(pdpt[pdpt_idx] & 1)) return;
-    pdpt[pdpt_idx] &= ~(1ULL << 63); 
+    pdpt[pdpt_idx] &= ~(1ULL << 63);
     if (pdpt[pdpt_idx] & (1ULL << 7)) return;
 
     unsigned long long* pd = (unsigned long long*)(pdpt[pdpt_idx] & 0x000FFFFFFFFFF000ULL);
@@ -84,7 +84,7 @@ void make_page_executable(unsigned long long vaddr) {
 void free_page(void* page) {
     unsigned long long p = (unsigned long long)page / PAGE_SIZE;
     if(p >= total_pages || !BM_GET(p)) return;
-    
+
     BM_CLR(p);
     used_pages--;
     if(p < cur) cur = p;

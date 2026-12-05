@@ -90,12 +90,12 @@ static int ata_identify(unsigned short io, unsigned short ctrl, unsigned char dr
     out->sectors = sectors;
     out->present = 1;
     return 0;
-} 
+}
 
 int disk_init(void) {
     static const unsigned short io_bases[2]   = { 0x1F0, 0x170 };
     static const unsigned short ctrl_bases[2] = {0x3F6, 0x376 };
-    
+
     disk_num = 0;
 
     for(unsigned int ch/*anell*/ = 0; ch < 2; ++ch) {
@@ -127,7 +127,7 @@ int read_disk(unsigned int id, unsigned long long lba, unsigned int count, void*
     if(id >= disk_num || !buf) return -1;
     if(count == 0 || count > 255) return -1;
     if(lba + count > disks[id].sectors) return -1;
-    
+
     unsigned short io    = disks[id].io_base;
     unsigned short ctrl  = disks[id].ctrl_base;
     unsigned char  drive = disks[id].drive;
@@ -185,7 +185,7 @@ int write_disk(unsigned int id, unsigned long long lba, unsigned int count, cons
         for(int i = 0; i < 256; ++i) outw(*p++, io + ATA_REG_DATA);
         ata_delay400(ctrl);
     }
-    
+
     if(ata_wait_bsy(io) != 0) return -1;
     outb(io + ATA_REG_COMMAND, ATA_CMD_FLUSH);
     if(ata_wait_bsy(io) != 0) return -1;

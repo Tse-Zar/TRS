@@ -79,7 +79,7 @@ isr_common:
     push r10
     push r9
     push r8
-    
+
     xor eax, eax
     mov ax, ds
     push rax

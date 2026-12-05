@@ -7,7 +7,7 @@ int ringbuf_put(ringbuf_t* rb, unsigned char c) {
 
     rb->buf[rb->head] = c;
     rb->head = next;
-    
+
     return 0;
 }
 
@@ -15,7 +15,7 @@ int ringbuf_get(ringbuf_t* rb, unsigned char* out) {
     if(rb->tail == rb->head) return -1;
     *out = rb->buf[rb->tail];
     rb->tail = (rb->tail + 1) & (STREAM_BUFFER_SIZE - 1);
-    
+
     return 0;
 }
 
@@ -43,7 +43,7 @@ int stream_read(stream_t* s, void* dst, unsigned len) {
     while(got < len) {
         int n = stream_try_read(s, (char*)dst + got, len - got);
         if(n > 0) got += (unsigned)n;
-        else __asm__ volatile("sti; hlt"); 
+        else __asm__ volatile("sti; hlt");
     }
 
     return (int)got;
@@ -57,7 +57,7 @@ int stream_write(stream_t *s, const void *src, unsigned int len) {
         while(ringbuf_put(&s->rb, p[i]) != 0) {
             s->overflow++;
             __asm__ volatile("sti; hlt");
-        } 
+        }
     }
     return (int)len;
 }

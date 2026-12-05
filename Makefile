@@ -84,7 +84,7 @@ BUILD   := build
 DISK    := $(BUILD)/trs.img
 DISK_SZ := 64M
 ESP_IMG := $(BUILD)/esp.img
-ESP_KB  := 63488 
+ESP_KB  := 63488
 ESP_OFF := 1M
 
 # ---------------- files ----------------
@@ -146,7 +146,7 @@ $(DIRS):
 $(BUILD)/%.o: %.c | $(DIRS)
 	@mkdir -p $(dir $@)
 	$(CC) $(KCFLAGS) -c $< -o $@
-	
+
 $(BUILD)/%.o: %.asm | $(DIRS)
 	@mkdir -p $(dir $@)
 	$(NASM) -f elf64 $< -o $@
@@ -264,7 +264,7 @@ run: $(DISK) $(RUN_VARS)
 log: $(DISK) $(RUN_VARS)
 	GDK_BACKEND=x11 $(QEMU) -m 512M -serial file:serial.log -no-reboot -no-shutdown \
 		-d int,cpu_reset -D qemu.log $(RUN_FLAGS) -drive format=raw,media=disk,file=$(DISK)
-		
+
 debug: $(DISK) $(RUN_VARS)
 	GDK_BACKEND=x11 $(QEMU) -m 512M -serial file:qemu.log -no-reboot -no-shutdown -d int,cpu_reset -D qemu.log -s -S -display gtk,zoom-to-fit=off $(RUN_FLAGS) -drive format=raw,media=disk,file=$(DISK)
 endif
