@@ -40,7 +40,8 @@ static const char* statue[24] = {"    %%%", "   =====","  &%&%%%&", "  %& < <% "
 
 #define PRINT_STATUE \
     dsp_set_color(_Red, _Crust); \
-    dsp_print(statue[i++]); \
+    if (i < 24) \
+        dsp_print(statue[i++]); \
     dsp_set_cursor(30, 0); \
     dsp_set_color(_Sapphire, _Crust);
 
@@ -93,9 +94,13 @@ void kmain(boot_info_t* bi) {
     YES
 
     PRINT_STATUE
-    disk_init();
+    int dsk_count = disk_init();
     dsp_print("Disk initialized. ");
     YES
+    PRINT_STATUE
+    dsp_print("Disks count: ");
+    dsp_print_dec(dsk_count);
+    dsp_print("\n");
 
     PRINT_STATUE
     syscall_init();

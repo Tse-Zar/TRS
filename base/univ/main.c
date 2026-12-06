@@ -5,7 +5,13 @@
 
 #define HEIGH 20
 #define WIDTH 20
+
+#define FIRST_INIT 40
 // neeed functions to draw wolf, sheep and plant in framebuf
+
+void lyfe(void) {
+
+}
 
 int main() {
     set_color(_Blue, _DarkerCrust);
@@ -29,7 +35,16 @@ int main() {
         printf("\n");
     }
 
-    set_crsr(f_x, f_y);
-    printf("*");
+    for(int i = 0; i < FIRST_INIT; ++i) {
+        set_crsr(f_x, f_y);
+        printf("*");
+
+        f_x = pcg32_boundedrand(WIDTH - 2) + 1;
+        f_y = pcg32_boundedrand(HEIGH - 2) + 1;
+    }
+    while(false) {
+        lyfe();
+    }
+    set_crsr(0, HEIGH + 1);
     return 0;
 }

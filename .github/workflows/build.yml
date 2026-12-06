@@ -1,0 +1,101 @@
+name: Build TRS
+
+on:
+  push:
+    branches: [ monolitic ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ monolitic ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Install dependencies
+      run: |
+        sudo apt update
+        sudo apt install -y build-essential nasm gnu-efi ovmf \
+                            parted dosfstools mtools qemu-system-x86 qemu-utils
+
+    - name: Build TRS disk image
+      run: make disk
+
+    - name: Convert to VirtualBox VDI
+      run: qemu-img convert -f raw -O vdi build/trs.img build/trs.vdi
+
+    - name: Upload RAW artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: trs-image-raw
+        path: build/trs.img
+        retention-days: 30
+
+    - name: Upload VDI artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: trs-image-vdi
+        path: build/trs.vdi
+        retention-days: 30
+
+  release:
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+    - name: Download RAW artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: trs-image-raw
+        path: ./release
+
+    - name: Download VDI artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: trs-image-vdi
+        path: ./release
+
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          ./release/trs.img
+          ./release/trs.vdi
+        name: TRS ${{ github.ref_name }}
+        body: |
+          ## TRS - Tsezar Reliable System
+
+          Автоматическая сборка ${{ github.ref_name }}
+
+          **Коммит**: ${{ github.sha }}
+
+          ---
+
+          ### Что внутри:
+
+          - `trs.img` — raw образ
+          - `trs.vdi` — VirtualBox образ
+
+          ### Запуск в VirtualBox:
+
+          1. Скачай `trs.vdi`
+          2. Создай новую VM:
+             - **Тип**: Other / Other (64-bit)
+             - **RAM**: 512 MB
+             - **Диск**: Use existing → `trs.vdi`
+             - **Settings → System → Enable EFI** ✅
+          3. Запускай!
+
+          ### 🐧 Запуск в QEMU:
+          ```bash
+          qemu-system-x86_64 -drive file=trs.img,format=raw \
+                             -bios /usr/share/ovmf/OVMF.fd \
+                             -m 512M -serial stdio
+          ```
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
