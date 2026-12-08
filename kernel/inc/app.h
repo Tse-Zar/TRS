@@ -12,13 +12,13 @@
 #define PRO_ERR_TOLARGE -4
 
 typedef struct {
-  unsigned int magic;
-  unsigned int mem_pages;
-  unsigned int entry_off;
-  char name[PRO_NAME_MAX];
+	unsigned int magic;
+	unsigned int mem_pages;
+	unsigned int entry_off;
+	char name[PRO_NAME_MAX];
 } __attribute__((packed)) pro_hdt_t;
 
 #define PRO_HDR_SIZE sizeof(pro_hdr_t)
 
-int start_proc(const char *path);
+int start_proc(const char* path);
 #endif // APP_H

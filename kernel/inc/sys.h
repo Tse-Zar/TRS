@@ -23,6 +23,6 @@
 #define SYS_TRY_READ 12
 
 void syscall_init(void);
-void syscall_handler(_regs_t *reg);
+void syscall_handler(_regs_t* reg);
 
 #endif // SYS_H

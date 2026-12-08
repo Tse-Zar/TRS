@@ -29,79 +29,79 @@
 #define KROUND_UP(x, a) (((x) + ((a) - 1)) & ~((a) - 1))
 
 typedef struct {
-  unsigned int type;
-  unsigned int pad;
-  unsigned long long phys_start;
-  unsigned long long virt_start;
-  unsigned long long num_pages;
-  unsigned long long attr;
+	unsigned int type;
+	unsigned int pad;
+	unsigned long long phys_start;
+	unsigned long long virt_start;
+	unsigned long long num_pages;
+	unsigned long long attr;
 } mmap_desc_t;
 
 typedef enum {
-  ReservedMemoryType,
-  LoaderCode,
-  LoaderData,
-  BootServicesCode,
-  BootServicesData,
-  RuntimeServicesCode,
-  RuntimeServicesData,
-  ConventionalMemory,
-  UnusableMemory,
-  ACPIReclaimMemory,
-  ACPIMemoryNVS,
-  MemoryMappedIO,
-  MemoryMappedIOPortSpace,
-  PalCode,
-  PersistentMemory,
-  UnacceptedMemoryType,
-  MaxMemoryType
+	ReservedMemoryType,
+	LoaderCode,
+	LoaderData,
+	BootServicesCode,
+	BootServicesData,
+	RuntimeServicesCode,
+	RuntimeServicesData,
+	ConventionalMemory,
+	UnusableMemory,
+	ACPIReclaimMemory,
+	ACPIMemoryNVS,
+	MemoryMappedIO,
+	MemoryMappedIOPortSpace,
+	PalCode,
+	PersistentMemory,
+	UnacceptedMemoryType,
+	MaxMemoryType
 } kern_mem_type;
 
 typedef struct {
-  unsigned long long base;
-  unsigned long long size;
+	unsigned long long base;
+	unsigned long long size;
 
-  unsigned int width;
-  unsigned int height;
-  unsigned int pitch;
-  unsigned int bpp;
-  unsigned int rmask;
-  unsigned int gmask;
-  unsigned int bmask;
-  unsigned int reserved_mask;
+	unsigned int width;
+	unsigned int height;
+	unsigned int pitch;
+	unsigned int bpp;
+	unsigned int rmask;
+	unsigned int gmask;
+	unsigned int bmask;
+	unsigned int reserved_mask;
 } framebuf_info_t;
 
 typedef struct {
-  framebuf_info_t fb;
+	framebuf_info_t fb;
 
-  unsigned long long mmap_vaddr;
-  unsigned long long mmap_paddr;
-  unsigned long long mmap_size;
-  unsigned long long mmap_dsize;
+	unsigned long long mmap_vaddr;
+	unsigned long long mmap_paddr;
+	unsigned long long mmap_size;
+	unsigned long long mmap_dsize;
 
-  unsigned long long stack_top;
-  unsigned long long identity_base;
+	unsigned long long stack_top;
+	unsigned long long identity_base;
 
-  unsigned long long kern_size;
-  unsigned long long kern_base;
-  unsigned long long kern_paddr;
-  unsigned long long kern_code_pg;
-  unsigned long long hight_half;
+	unsigned long long kern_size;
+	unsigned long long kern_base;
+	unsigned long long kern_paddr;
+	unsigned long long kern_code_pg;
+	unsigned long long hight_half;
 
-  unsigned long long bitmap_vaddr;
-  unsigned long long bitmap_paddr;
-  unsigned long long total_pages;
-  unsigned long long bitmap_size;
+	unsigned long long bitmap_vaddr;
+	unsigned long long bitmap_paddr;
+	unsigned long long total_pages;
+	unsigned long long bitmap_size;
 } boot_info_t;
 
 #define KERN_MAGIC 0x5452534BU
 typedef struct {
-  unsigned int magic;
-  unsigned int image_size;
-  unsigned int mem_pages;
-  unsigned int text_pages;
-  unsigned int entry_off;
-  unsigned int hdr_size;
+	unsigned int magic;
+	unsigned int image_size;
+	unsigned int mem_pages;
+	unsigned int text_pages;
+	unsigned int entry_off;
+	unsigned int hdr_size;
 } kern_hdr_t;
 
 #endif // BOOTINFO_H

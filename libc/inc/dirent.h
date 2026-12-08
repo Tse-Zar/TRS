@@ -11,18 +11,18 @@
 #define NAME_MAX 32
 
 typedef struct {
-  int fd;
+	int fd;
 } DIR;
 
 typedef struct {
-  char name[NAME_MAX + 1];
-  unsigned int size;
-  unsigned char attr;
-  unsigned char name_len;
+	char name[NAME_MAX + 1];
+	unsigned int size;
+	unsigned char attr;
+	unsigned char name_len;
 } DirInfo;
 
-int opendir(DIR *dir, const char *name);
-int readdir(DIR *dir, DirInfo *info);
-int closedir(DIR *dir);
+int opendir(DIR* dir, const char* name);
+int readdir(DIR* dir, DirInfo* info);
+int closedir(DIR* dir);
 
 #endif // DIRENT_H
