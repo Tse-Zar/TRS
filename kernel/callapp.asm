@@ -15,6 +15,7 @@ callapp:
     mov rsp, rsi
     and rsp, -16
     xor ebp, ebp
+    sti
     call rdi
 
     mov rsp, r15

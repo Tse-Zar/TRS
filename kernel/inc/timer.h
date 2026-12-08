@@ -4,4 +4,4 @@
 unsigned long long get_ticks(void);
 void timer_init(void);
 
-#endif //TIMER_H
+#endif // TIMER_H

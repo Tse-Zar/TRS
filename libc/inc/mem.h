@@ -11,10 +11,10 @@
 
 #define HEAP_SIZE (1024 * 64)
 
-void* malloc(unsigned long size);
-void* calloc(unsigned long num_of_elements, unsigned long size_of_elements);
-void* realloc(void* ptr, unsigned long new_size);
+void *malloc(unsigned long size);
+void *calloc(unsigned long num_of_elements, unsigned long size_of_elements);
+void *realloc(void *ptr, unsigned long new_size);
 
-void free(void* ptr);
+void free(void *ptr);
 
-#endif //MEM_H
+#endif // MEM_H

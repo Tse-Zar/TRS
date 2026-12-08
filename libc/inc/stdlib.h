@@ -1,16 +1,16 @@
 #ifndef STDLIB_H
 #define STDLIB_H
 
-#include <std.h>
 #include <mem.h>
-#include <string.h>
+#include <std.h>
 #include <stdint.h>
+#include <string.h>
 
 /* --- pseudo-rand --- */
 #include "../pcg/pcg.h"
 
 /* --- process --- */
-int process_start(const char* name);
+int process_start(const char *name);
 unsigned long long get_ticks(void);
 
-#endif //STDLIB_H
+#endif // STDLIB_H

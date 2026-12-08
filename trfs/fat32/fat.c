@@ -7,44 +7,40 @@
 //------------------------------------------------------------------------------
 #define LIMIT(a, b) ((a) < (b) ? (a) : (b))
 
-#define FSINFO_HEAD_SIG    0x41615252
-#define FSINFO_STRUCT_SIG  0x61417272
-#define FSINFO_TAIL_SIG    0xaa550000
+#define FSINFO_HEAD_SIG 0x41615252
+#define FSINFO_STRUCT_SIG 0x61417272
+#define FSINFO_TAIL_SIG 0xaa550000
 
-#define MBR_PART_OFF  446
+#define MBR_PART_OFF 446
 
-#define EXT_FLAG_MIRROR  (1 << 7)
-#define EXT_FLAG_ACT     0x000f
-#define EXT_FLAG_SECOND  0x0001
+#define EXT_FLAG_MIRROR (1 << 7)
+#define EXT_FLAG_ACT 0x000f
+#define EXT_FLAG_SECOND 0x0001
 
-#define LFN_HEAD_MSK  0x40
-#define LFN_SEQ_MSK   0x1f
+#define LFN_HEAD_MSK 0x40
+#define LFN_SEQ_MSK 0x1f
 
-#define SFN_FREE  0xe5
-#define SFN_LAST  0x00
-#define SFN_PAD   0x20
+#define SFN_FREE 0xe5
+#define SFN_LAST 0x00
+#define SFN_PAD 0x20
 
 //------------------------------------------------------------------------------
-enum
-{
-  FAT_BUF_DIRTY  = 0x01,
+enum {
+  FAT_BUF_DIRTY = 0x01,
   FAT_INFO_DIRTY = 0x02,
 };
 
-enum
-{
+enum {
   CLUST_FREE = 0x01,
   CLUST_USED = 0x02,
   CLUST_LAST = 0x04,
-  CLUST_BAD  = 0x08,
+  CLUST_BAD = 0x08,
 };
 
 //------------------------------------------------------------------------------
-typedef struct __attribute__((packed))
-{
+typedef struct __attribute__((packed)) {
   uint8_t boot[446];
-  struct
-  {
+  struct {
     uint8_t status;
     uint8_t reserved_0[3];
     uint8_t type;
@@ -55,8 +51,7 @@ typedef struct __attribute__((packed))
   uint16_t sig;
 } Mbr;
 
-typedef struct __attribute__((packed))
-{
+typedef struct __attribute__((packed)) {
   uint8_t jump[3];
   char name[8];
   uint16_t bytes_per_sect;
@@ -89,8 +84,7 @@ typedef struct __attribute__((packed))
   uint8_t sign[2];
 } Bpb;
 
-typedef struct __attribute__((packed))
-{
+typedef struct __attribute__((packed)) {
   uint32_t head_sig;
   uint8_t reserved_0[480];
   uint32_t struct_sig;
@@ -100,8 +94,7 @@ typedef struct __attribute__((packed))
   uint32_t tail_sig;
 } FsInfo;
 
-typedef struct __attribute__((packed))
-{
+typedef struct __attribute__((packed)) {
   uint8_t name[11];
   uint8_t attr;
   uint8_t reserved;
@@ -116,11 +109,9 @@ typedef struct __attribute__((packed))
   uint32_t size;
 } Sfn;
 
-typedef union __attribute__((packed))
-{
+typedef union __attribute__((packed)) {
   uint8_t raw[32];
-  struct
-  {
+  struct {
     uint8_t seq;
     uint8_t name0[10];
     uint8_t attr;
@@ -132,38 +123,34 @@ typedef union __attribute__((packed))
   };
 } Lfn;
 
-typedef struct
-{
+typedef struct {
   uint32_t sect;
   uint16_t idx;
 } Loc;
 
 //------------------------------------------------------------------------------
-static Fat* g_fat_list;
+static Fat *g_fat_list;
 
-static uint8_t g_lfn_indices[13] = {1, 3, 5, 7, 9, 14, 16, 18, 20, 22, 24, 28, 30};
+static uint8_t g_lfn_indices[13] = {1,  3,  5,  7,  9,  14, 16,
+                                    18, 20, 22, 24, 28, 30};
 
 static uint8_t g_buf[512];
 static uint16_t g_len;
 static uint8_t g_crc;
 
 //------------------------------------------------------------------------------
-static char to_upper(char c)
-{
-  return (c >= 'a' && c <= 'z') ? c & ~0x20 : c;
-}
+static char to_upper(char c) { return (c >= 'a' && c <= 'z') ? c & ~0x20 : c; }
 
 //------------------------------------------------------------------------------
-static int subpath_len(const char* path)
-{
+static int subpath_len(const char *path) {
   int i;
-  for (i = 0; path[i] && path[i] != '/'; i++);
+  for (i = 0; path[i] && path[i] != '/'; i++)
+    ;
   return i;
 }
 
 //------------------------------------------------------------------------------
-static int last_subpath_len(const char* path)
-{
+static int last_subpath_len(const char *path) {
   int len = subpath_len(path);
   if (len == 0)
     return 0;
@@ -178,8 +165,7 @@ static int last_subpath_len(const char* path)
 }
 
 //------------------------------------------------------------------------------
-static uint8_t get_crc(const uint8_t* name)
-{
+static uint8_t get_crc(const uint8_t *name) {
   uint8_t sum = 0;
   for (int i = 0; i < 11; i++)
     sum = ((sum & 1) << 7) + (sum >> 1) + name[i];
@@ -187,8 +173,7 @@ static uint8_t get_crc(const uint8_t* name)
 }
 
 //------------------------------------------------------------------------------
-static void decode_timestamp(uint16_t date, uint16_t time, Timestamp* ts)
-{
+static void decode_timestamp(uint16_t date, uint16_t time, Timestamp *ts) {
   ts->day = date & 0x1f;
   ts->month = (date >> 5) & 0xf;
   ts->year = ((date >> 9) & 0x3f) + 1980;
@@ -198,20 +183,18 @@ static void decode_timestamp(uint16_t date, uint16_t time, Timestamp* ts)
 }
 
 //------------------------------------------------------------------------------
-static void encode_timestamp(uint16_t* date, uint16_t* time)
-{
+static void encode_timestamp(uint16_t *date, uint16_t *time) {
   Timestamp ts;
   fat_get_timestamp(&ts);
 
-  *date = ((ts.year - 1980) & 0x3f) << 9 | (ts.month & 0xf) << 5 | (ts.day & 0x1f);
+  *date =
+      ((ts.year - 1980) & 0x3f) << 9 | (ts.month & 0xf) << 5 | (ts.day & 0x1f);
   *time = ((ts.sec / 2) & 0x1f) | (ts.min & 0x3f) << 5 | (ts.hour & 0x1f) << 11;
 }
 
 //------------------------------------------------------------------------------
-static Fat* find_fat_volume(const char* name, int len)
-{
-  for (Fat* it = g_fat_list; it; it = it->next)
-  {
+static Fat *find_fat_volume(const char *name, int len) {
+  for (Fat *it = g_fat_list; it; it = it->next) {
     if (len == it->name_len && !memcmp(name, it->name, len))
       return it;
   }
@@ -220,22 +203,18 @@ static Fat* find_fat_volume(const char* name, int len)
 }
 
 //------------------------------------------------------------------------------
-static uint32_t sect_to_clust(Fat* fat, uint32_t sect)
-{
+static uint32_t sect_to_clust(Fat *fat, uint32_t sect) {
   return ((sect - fat->data_sect) >> fat->clust_shift) + 2;
 }
 
 //------------------------------------------------------------------------------
-static uint32_t clust_to_sect(Fat* fat, uint32_t clust)
-{
+static uint32_t clust_to_sect(Fat *fat, uint32_t clust) {
   return ((clust - 2) << fat->clust_shift) + fat->data_sect;
 }
 
 //------------------------------------------------------------------------------
-static int sync_buf(Fat* fat)
-{
-  if (fat->flags & FAT_BUF_DIRTY)
-  {
+static int sync_buf(Fat *fat) {
+  if (fat->flags & FAT_BUF_DIRTY) {
     if (!fat->ops.write(fat->buf, fat->sect))
       return FAT_ERR_IO;
 
@@ -245,10 +224,8 @@ static int sync_buf(Fat* fat)
 }
 
 //------------------------------------------------------------------------------
-static int update_buf(Fat* fat, uint32_t sect)
-{
-  if (fat->sect != sect)
-  {
+static int update_buf(Fat *fat, uint32_t sect) {
+  if (fat->sect != sect) {
     int err = sync_buf(fat);
     if (err)
       return err;
@@ -263,19 +240,17 @@ static int update_buf(Fat* fat, uint32_t sect)
 }
 
 //------------------------------------------------------------------------------
-static int sync_fs(Fat* fat)
-{
+static int sync_fs(Fat *fat) {
   int err = sync_buf(fat);
   if (err)
     return err;
 
-  if (fat->flags & FAT_INFO_DIRTY)
-  {
+  if (fat->flags & FAT_INFO_DIRTY) {
     err = update_buf(fat, fat->info_sect);
     if (err)
       return err;
 
-    FsInfo* info = (FsInfo*)fat->buf;
+    FsInfo *info = (FsInfo *)fat->buf;
     fat->flags |= FAT_BUF_DIRTY;
     info->next_free = fat->last_used;
     info->free_cnt = fat->free_cnt;
@@ -291,9 +266,9 @@ static int sync_fs(Fat* fat)
 }
 
 //------------------------------------------------------------------------------
-static int get_fat(Fat* fat, uint32_t clust, uint32_t* out_val, uint8_t* out_flags)
-{
-  uint32_t* items = (uint32_t*)fat->buf;
+static int get_fat(Fat *fat, uint32_t clust, uint32_t *out_val,
+                   uint8_t *out_flags) {
+  uint32_t *items = (uint32_t *)fat->buf;
   uint32_t sect = fat->fat_sect[0] + clust / 128; // Active FAT
   uint32_t idx = clust % 128;
 
@@ -323,9 +298,8 @@ static int get_fat(Fat* fat, uint32_t clust, uint32_t* out_val, uint8_t* out_fla
 }
 
 //------------------------------------------------------------------------------
-static int put_fat2(Fat* fat, uint32_t fat_sect, uint32_t clust, uint32_t val)
-{
-  uint32_t* items = (uint32_t*)fat->buf;
+static int put_fat2(Fat *fat, uint32_t fat_sect, uint32_t clust, uint32_t val) {
+  uint32_t *items = (uint32_t *)fat->buf;
   uint32_t sect = fat_sect + clust / 128;
   uint16_t idx = clust % 128;
 
@@ -341,8 +315,7 @@ static int put_fat2(Fat* fat, uint32_t fat_sect, uint32_t clust, uint32_t val)
 }
 
 //------------------------------------------------------------------------------
-static int put_fat(Fat* fat, uint32_t clust, uint32_t val)
-{
+static int put_fat(Fat *fat, uint32_t clust, uint32_t val) {
   if (fat->fat_sect[1]) // Mirroring enabled
   {
     int err = put_fat2(fat, fat->fat_sect[1], clust, val);
@@ -354,15 +327,13 @@ static int put_fat(Fat* fat, uint32_t clust, uint32_t val)
 }
 
 //------------------------------------------------------------------------------
-static int remove_chain(Fat* fat, uint32_t clust)
-{
+static int remove_chain(Fat *fat, uint32_t clust) {
   uint8_t flags;
   uint32_t next;
 
   fat->flags |= FAT_INFO_DIRTY;
 
-  for (;;)
-  {
+  for (;;) {
     int err = get_fat(fat, clust, &next, &flags);
     if (err)
       return err;
@@ -385,8 +356,7 @@ static int remove_chain(Fat* fat, uint32_t clust)
 }
 
 //------------------------------------------------------------------------------
-static int stretch_chain(Fat* fat, uint32_t clust, uint32_t* out_clust)
-{
+static int stretch_chain(Fat *fat, uint32_t clust, uint32_t *out_clust) {
   int err;
   uint8_t flags;
   uint32_t next;
@@ -395,8 +365,7 @@ static int stretch_chain(Fat* fat, uint32_t clust, uint32_t* out_clust)
 
   fat->flags |= FAT_INFO_DIRTY;
 
-  if (prev)
-  {
+  if (prev) {
     // Stretching. Check next cluster.
     if (++clust >= fat->clust_cnt)
       clust = 2;
@@ -409,12 +378,10 @@ static int stretch_chain(Fat* fat, uint32_t clust, uint32_t* out_clust)
       scan = false;
   }
 
-  if (scan)
-  {
+  if (scan) {
     clust = fat->last_used;
 
-    for (;;)
-    {
+    for (;;) {
       if (++clust >= fat->clust_cnt)
         clust = 2;
 
@@ -434,8 +401,7 @@ static int stretch_chain(Fat* fat, uint32_t clust, uint32_t* out_clust)
   if (err)
     return err;
 
-  if (prev)
-  {
+  if (prev) {
     // Stretching. Add link.
     err = put_fat(fat, prev, clust);
     if (err)
@@ -450,14 +416,12 @@ static int stretch_chain(Fat* fat, uint32_t clust, uint32_t* out_clust)
 }
 
 //------------------------------------------------------------------------------
-static int create_chain(Fat* fat, uint32_t* out_clust)
-{
+static int create_chain(Fat *fat, uint32_t *out_clust) {
   return stretch_chain(fat, 0, out_clust);
 }
 
 //------------------------------------------------------------------------------
-static int clust_clear(Fat* fat, uint32_t clust)
-{
+static int clust_clear(Fat *fat, uint32_t clust) {
   int err = sync_buf(fat);
   if (err)
     return err;
@@ -465,8 +429,7 @@ static int clust_clear(Fat* fat, uint32_t clust)
   uint32_t sect = clust_to_sect(fat, clust);
   memset(fat->buf, 0, 512);
 
-  for (int i = 0; i < (1 << fat->clust_shift); i++)
-  {
+  for (int i = 0; i < (1 << fat->clust_shift); i++) {
     fat->flags |= FAT_BUF_DIRTY;
     fat->sect = sect++;
 
@@ -479,16 +442,14 @@ static int clust_clear(Fat* fat, uint32_t clust)
 }
 
 //------------------------------------------------------------------------------
-static void dir_at_clust(Dir* dir, uint32_t clust)
-{
+static void dir_at_clust(Dir *dir, uint32_t clust) {
   dir->clust = clust;
   dir->sect = clust_to_sect(dir->fat, clust);
   dir->idx = 0;
 }
 
 //------------------------------------------------------------------------------
-static void dir_enter(Dir* dir, uint32_t clust)
-{
+static void dir_enter(Dir *dir, uint32_t clust) {
   // Cluster is zero for .. entries pointing to root
   if (clust == 0)
     clust = dir->fat->root_clust;
@@ -498,8 +459,7 @@ static void dir_enter(Dir* dir, uint32_t clust)
 }
 
 //------------------------------------------------------------------------------
-static int dir_next(Dir* dir)
-{
+static int dir_next(Dir *dir) {
   dir->idx += sizeof(Sfn);
 
   if (dir->idx < 512)
@@ -529,10 +489,8 @@ static int dir_next(Dir* dir)
 }
 
 //------------------------------------------------------------------------------
-static int dir_advance(Dir* dir, int cnt)
-{
-  for (int i = 0; i < cnt; i++)
-  {
+static int dir_advance(Dir *dir, int cnt) {
+  for (int i = 0; i < cnt; i++) {
     int err = dir_next(dir);
     if (err)
       return err;
@@ -541,8 +499,7 @@ static int dir_advance(Dir* dir, int cnt)
 }
 
 //------------------------------------------------------------------------------
-static int dir_next_stretch(Dir* dir)
-{
+static int dir_next_stretch(Dir *dir) {
   int err = dir_next(dir);
   if (err != FAT_ERR_EOF)
     return err;
@@ -557,32 +514,21 @@ static int dir_next_stretch(Dir* dir)
 }
 
 //------------------------------------------------------------------------------
-static void* dir_ptr(Dir* dir)
-{
-  return dir->fat->buf + dir->idx;
-}
+static void *dir_ptr(Dir *dir) { return dir->fat->buf + dir->idx; }
 
 //------------------------------------------------------------------------------
-static bool sfn_is_last(Sfn* sfn)
-{
-  return sfn->name[0] == SFN_LAST;
-}
+static bool sfn_is_last(Sfn *sfn) { return sfn->name[0] == SFN_LAST; }
 
 //------------------------------------------------------------------------------
-static bool sfn_is_free(Sfn* sfn)
-{
+static bool sfn_is_free(Sfn *sfn) {
   return sfn->name[0] == SFN_LAST || sfn->name[0] == SFN_FREE;
 }
 
 //------------------------------------------------------------------------------
-static bool sfn_is_lfn(Sfn* sfn)
-{
-  return sfn->attr == FAT_ATTR_LFN;
-}
+static bool sfn_is_lfn(Sfn *sfn) { return sfn->attr == FAT_ATTR_LFN; }
 
 //------------------------------------------------------------------------------
-static uint32_t sfn_cluster(Sfn* sfn)
-{
+static uint32_t sfn_cluster(Sfn *sfn) {
   return sfn->clust_hi << 16 | sfn->clust_lo;
 }
 
@@ -591,16 +537,14 @@ static uint32_t sfn_cluster(Sfn* sfn)
 // are converted to underscore. It does not follow Windows' algorithm, using
 // ~N for duplicate names, since it relies on LFN names only.
 
-static char sfn_char(char c)
-{
-  const char* str = "!#$%&'()-@^_`{}~ "; // Allowed special characters
+static char sfn_char(char c) {
+  const char *str = "!#$%&'()-@^_`{}~ "; // Allowed special characters
 
   c = to_upper(c);
   if (c >= 'A' && c <= 'Z')
     return c;
 
-  for (int i = 0; str[i]; i++)
-  {
+  for (int i = 0; str[i]; i++) {
     if (c == str[i])
       return c;
   }
@@ -609,8 +553,7 @@ static char sfn_char(char c)
 }
 
 //------------------------------------------------------------------------------
-static void put_sfn_name(uint8_t* sfn_name, const char* name, int len)
-{
+static void put_sfn_name(uint8_t *sfn_name, const char *name, int len) {
   int i, j;
 
   for (i = 0; i < LIMIT(len, 8) && name[i] != '.'; i++)
@@ -619,7 +562,8 @@ static void put_sfn_name(uint8_t* sfn_name, const char* name, int len)
   for (j = i; j < 8; j++)
     sfn_name[j] = SFN_PAD;
 
-  while (i < len && name[i++] != '.');
+  while (i < len && name[i++] != '.')
+    ;
 
   for (j = 0; j < 3 && i < len; j++, i++)
     sfn_name[8 + j] = sfn_char(name[i]);
@@ -629,9 +573,8 @@ static void put_sfn_name(uint8_t* sfn_name, const char* name, int len)
 }
 
 //------------------------------------------------------------------------------
-static void parse_sfn_name(uint8_t* sfn_name)
-{
-  uint8_t* ptr = g_buf;
+static void parse_sfn_name(uint8_t *sfn_name) {
+  uint8_t *ptr = g_buf;
 
   for (int i = 0; i < 8 && sfn_name[i] != SFN_PAD; i++)
     *ptr++ = sfn_name[i];
@@ -646,22 +589,18 @@ static void parse_sfn_name(uint8_t* sfn_name)
 }
 
 //------------------------------------------------------------------------------
-static void put_lfn_name_frag(Lfn* lfn, const char* name, int len)
-{
+static void put_lfn_name_frag(Lfn *lfn, const char *name, int len) {
   int i;
-  for (i = 0; i < len; i++)
-  {
+  for (i = 0; i < len; i++) {
     lfn->raw[g_lfn_indices[i] + 0] = name[i];
     lfn->raw[g_lfn_indices[i] + 1] = 0x00;
   }
 
-  if (i < 13)
-  {
+  if (i < 13) {
     lfn->raw[g_lfn_indices[i] + 0] = 0x00;
     lfn->raw[g_lfn_indices[i] + 1] = 0x00;
 
-    while (++i < 13)
-    {
+    while (++i < 13) {
       lfn->raw[g_lfn_indices[i] + 0] = 0xff;
       lfn->raw[g_lfn_indices[i] + 1] = 0xff;
     }
@@ -669,12 +608,12 @@ static void put_lfn_name_frag(Lfn* lfn, const char* name, int len)
 }
 
 //------------------------------------------------------------------------------
-static int parse_lfn_name(Dir* dir)
-{
+static int parse_lfn_name(Dir *dir) {
   int err = update_buf(dir->fat, dir->sect);
-  if (err) return err;
+  if (err)
+    return err;
 
-  Lfn* lfn = dir_ptr(dir);
+  Lfn *lfn = dir_ptr(dir);
   g_crc = lfn->crc;
   g_len = 0;
 
@@ -685,13 +624,11 @@ static int parse_lfn_name(Dir* dir)
   if (cnt > 20)
     return FAT_ERR_BROKEN;
 
-  while (cnt--)
-  {
+  while (cnt--) {
     if (lfn->attr != FAT_ATTR_LFN || lfn->crc != g_crc)
       return FAT_ERR_BROKEN;
 
-    for (int i = 0; i < 13; i++)
-    {
+    for (int i = 0; i < 13; i++) {
       char c = lfn->raw[g_lfn_indices[i]];
 
       if (c == 0xff)
@@ -719,16 +656,14 @@ static int parse_lfn_name(Dir* dir)
 }
 
 //------------------------------------------------------------------------------
-static int dir_search(Dir* dir, const char* name, int len, Loc* loc)
-{
+static int dir_search(Dir *dir, const char *name, int len, Loc *loc) {
   // Should it support matching SFN?
   uint8_t sfn_name[11];
   put_sfn_name(sfn_name, name, len);
 
   dir_at_clust(dir, dir->sclust);
 
-  for (int err = 0;; err = dir_next(dir))
-  {
+  for (int err = 0;; err = dir_next(dir)) {
     if (err)
       return err;
 
@@ -736,7 +671,7 @@ static int dir_search(Dir* dir, const char* name, int len, Loc* loc)
     if (err)
       return err;
 
-    Sfn* sfn = dir_ptr(dir);
+    Sfn *sfn = dir_ptr(dir);
 
     if (sfn_is_last(sfn))
       return FAT_ERR_EOF;
@@ -744,15 +679,14 @@ static int dir_search(Dir* dir, const char* name, int len, Loc* loc)
     if (sfn_is_free(sfn))
       continue;
 
-    if (loc)
-    {
-      // Update the start location (SFN or first LFN). Used when removing entries.
+    if (loc) {
+      // Update the start location (SFN or first LFN). Used when removing
+      // entries.
       loc->sect = dir->sect;
       loc->idx = dir->idx;
     }
 
-    if (sfn_is_lfn(sfn))
-    {
+    if (sfn_is_lfn(sfn)) {
       err = parse_lfn_name(dir);
       if (err)
         return err;
@@ -764,9 +698,7 @@ static int dir_search(Dir* dir, const char* name, int len, Loc* loc)
 
       if (g_len == len && !memcmp(g_buf, name, len))
         return FAT_ERR_NONE;
-    }
-    else
-    {
+    } else {
       if (!memcmp(sfn_name, sfn->name, sizeof(sfn_name)))
         return FAT_ERR_NONE;
     }
@@ -774,20 +706,18 @@ static int dir_search(Dir* dir, const char* name, int len, Loc* loc)
 }
 
 //------------------------------------------------------------------------------
-static bool dir_at_root(Dir* dir)
-{
+static bool dir_at_root(Dir *dir) {
   return dir->clust == dir->fat->root_clust &&
-    dir->sect == clust_to_sect(dir->fat, dir->fat->root_clust) &&
-    dir->idx == 0;
+         dir->sect == clust_to_sect(dir->fat, dir->fat->root_clust) &&
+         dir->idx == 0;
 }
 
 //------------------------------------------------------------------------------
-static int follow_path(Dir* dir, const char** path, Loc* loc)
-{
+static int follow_path(Dir *dir, const char **path, Loc *loc) {
   int err, len;
   uint32_t dir_clust;
   bool dir_enterable;
-  const char* str = *path;
+  const char *str = *path;
 
   if (*str++ != '/')
     return FAT_ERR_PATH;
@@ -807,15 +737,15 @@ static int follow_path(Dir* dir, const char** path, Loc* loc)
   str += len;
   *path = str;
 
-  for (;;)
-  {
+  for (;;) {
     while (*str == '/')
       str++;
     *path = str;
 
     len = subpath_len(str);
     if (len == 0)
-      return FAT_ERR_NONE; // Do not enter directory. Dir points to the SFN of path.
+      return FAT_ERR_NONE; // Do not enter directory. Dir points to the SFN of
+                           // path.
 
     if (!dir_enterable)
       return FAT_ERR_PATH;
@@ -829,15 +759,14 @@ static int follow_path(Dir* dir, const char** path, Loc* loc)
     str += len;
     *path = str;
 
-    Sfn* sfn = dir_ptr(dir);
+    Sfn *sfn = dir_ptr(dir);
     dir_clust = sfn_cluster(sfn);
     dir_enterable = (sfn->attr & FAT_ATTR_DIR) != 0;
   }
 }
 
 //------------------------------------------------------------------------------
-static int remove_entries(Dir* dir, Loc* loc)
-{
+static int remove_entries(Dir *dir, Loc *loc) {
   // Save dir location (last entry to delete)
   uint32_t sect = dir->sect;
   uint16_t idx = dir->idx;
@@ -847,13 +776,12 @@ static int remove_entries(Dir* dir, Loc* loc)
   dir->sect = loc->sect;
   dir->idx = loc->idx;
 
-  for (;;)
-  {
+  for (;;) {
     int err = update_buf(dir->fat, dir->sect);
     if (err)
       return err;
 
-    Sfn* sfn = dir_ptr(dir);
+    Sfn *sfn = dir_ptr(dir);
     sfn->name[0] = SFN_FREE;
     dir->fat->flags |= FAT_BUF_DIRTY;
 
@@ -867,8 +795,8 @@ static int remove_entries(Dir* dir, Loc* loc)
 }
 
 //------------------------------------------------------------------------------
-static int dir_add(Dir* dir, const char* name, int len, uint8_t attr, uint32_t clust)
-{
+static int dir_add(Dir *dir, const char *name, int len, uint8_t attr,
+                   uint32_t clust) {
   if (len <= 0 || len > 255)
     return FAT_ERR_PARAM;
 
@@ -882,22 +810,18 @@ static int dir_add(Dir* dir, const char* name, int len, uint8_t attr, uint32_t c
 
   // Try to find lfn_cnt + 1 consecutive free entries. Stretch cluster chain
   // if necessary. Store location of first entry in the sequence.
-  for (int cnt = 0; cnt < lfns + 1;)
-  {
+  for (int cnt = 0; cnt < lfns + 1;) {
     err = update_buf(dir->fat, dir->sect);
     if (err)
       return err;
 
-    Sfn* sfn = dir_ptr(dir);
-    if (eod || sfn_is_free(sfn))
-    {
-      if (cnt++ == 0)
-      {
+    Sfn *sfn = dir_ptr(dir);
+    if (eod || sfn_is_free(sfn)) {
+      if (cnt++ == 0) {
         sect = dir->sect;
         idx = dir->idx;
       }
-    }
-    else
+    } else
       cnt = 0;
 
     if (sfn_is_last(sfn))
@@ -908,15 +832,14 @@ static int dir_add(Dir* dir, const char* name, int len, uint8_t attr, uint32_t c
       return err;
   }
 
-  if (eod)
-  {
+  if (eod) {
     // We are currently at the entry after the SFN we will create.
     // Since it hit EOD the entry is free. Create new EOD.
     err = update_buf(dir->fat, dir->sect);
     if (err)
       return err;
 
-    Sfn* sfn = dir_ptr(dir);
+    Sfn *sfn = dir_ptr(dir);
     sfn->name[0] = 0x00;
     dir->fat->flags |= FAT_BUF_DIRTY;
   }
@@ -933,13 +856,12 @@ static int dir_add(Dir* dir, const char* name, int len, uint8_t attr, uint32_t c
   uint8_t mask = LFN_HEAD_MSK;
 
   // Create LFN entries
-  for (int i = lfns; i > 0; i--, mask = 0)
-  {
+  for (int i = lfns; i > 0; i--, mask = 0) {
     err = update_buf(dir->fat, dir->sect);
     if (err)
       return err;
 
-    Lfn* lfn = dir_ptr(dir);
+    Lfn *lfn = dir_ptr(dir);
     dir->fat->flags |= FAT_BUF_DIRTY;
 
     int pos = 13 * (i - 1);
@@ -962,7 +884,7 @@ static int dir_add(Dir* dir, const char* name, int len, uint8_t attr, uint32_t c
   if (err)
     return err;
 
-  Sfn* sfn = dir_ptr(dir);
+  Sfn *sfn = dir_ptr(dir);
   dir->fat->flags |= FAT_BUF_DIRTY;
 
   memcpy(sfn->name, sfn_name, sizeof(sfn->name));
@@ -982,9 +904,8 @@ static int dir_add(Dir* dir, const char* name, int len, uint8_t attr, uint32_t c
 }
 
 //------------------------------------------------------------------------------
-static bool get_part_lba(uint8_t* buf, int partition, uint32_t* lba)
-{
-  Mbr* mbr = (Mbr*)buf;
+static bool get_part_lba(uint8_t *buf, int partition, uint32_t *lba) {
+  Mbr *mbr = (Mbr *)buf;
 
   if (mbr->sig != 0xaa55)
     return false;
@@ -997,9 +918,8 @@ static bool get_part_lba(uint8_t* buf, int partition, uint32_t* lba)
 }
 
 //------------------------------------------------------------------------------
-static bool check_fat(uint8_t* buf)
-{
-  Bpb* bpb = (Bpb*)buf;
+static bool check_fat(uint8_t *buf) {
+  Bpb *bpb = (Bpb *)buf;
 
   if (bpb->jump[0] != 0xeb && bpb->jump[0] != 0xe9)
     return false;
@@ -1021,17 +941,18 @@ static bool check_fat(uint8_t* buf)
     return false;
 
   // Only two FAT tables should exist
-  if (!(bpb->ext_flags & EXT_FLAG_MIRROR) && (bpb->ext_flags & EXT_FLAG_ACT) > 1)
+  if (!(bpb->ext_flags & EXT_FLAG_MIRROR) &&
+      (bpb->ext_flags & EXT_FLAG_ACT) > 1)
     return false;
 
   // FAT type is determined from the count of clusters
-  uint32_t sect_cnt = bpb->sect_cnt_32 - (bpb->res_sect_cnt + bpb->fat_cnt * bpb->sect_per_fat_32);
-  return sect_cnt/ bpb->sect_per_clust >= 65525;
+  uint32_t sect_cnt = bpb->sect_cnt_32 -
+                      (bpb->res_sect_cnt + bpb->fat_cnt * bpb->sect_per_fat_32);
+  return sect_cnt / bpb->sect_per_clust >= 65525;
 }
 
 //------------------------------------------------------------------------------
-int probe(DiskOps* ops, int partition, uint32_t* lba)
-{
+int probe(DiskOps *ops, int partition, uint32_t *lba) {
   *lba = 0;
   if (!ops->read(g_buf, *lba))
     return FAT_ERR_IO;
@@ -1058,8 +979,7 @@ int probe(DiskOps* ops, int partition, uint32_t* lba)
 // Partition 1 to 3 return success when:
 //  - the drive contain an MBR with partition 1 to 3 formatted FAT32
 
-int fat_probe(DiskOps* ops, int partition)
-{
+int fat_probe(DiskOps *ops, int partition) {
   uint32_t lba;
   return probe(ops, partition, &lba);
 }
@@ -1070,17 +990,16 @@ int fat_probe(DiskOps* ops, int partition)
 // Partition 0 referes to either the entire disk (absense of MBR), or to the
 // specified MBR partition.
 
-int fat_mount(DiskOps* ops, int partition, Fat* fat, const char* name)
-{
+int fat_mount(DiskOps *ops, int partition, Fat *fat, const char *name) {
   uint32_t lba;
   int err = probe(ops, partition, &lba);
   if (err)
     return err;
 
   // Global buffer contains BPB when probe succeeds
-  Bpb* bpb = (Bpb*)g_buf;
+  Bpb *bpb = (Bpb *)g_buf;
 
-  bool mirror    = (bpb->ext_flags & EXT_FLAG_MIRROR) != 0;
+  bool mirror = (bpb->ext_flags & EXT_FLAG_MIRROR) != 0;
   bool use_first = (bpb->ext_flags & EXT_FLAG_SECOND) == 0;
 
   uint32_t fat_0 = lba + bpb->res_sect_cnt;
@@ -1093,22 +1012,21 @@ int fat_mount(DiskOps* ops, int partition, Fat* fat, const char* name)
   fat->fat_sect[0] = use_first ? fat_0 : fat_1;
   fat->fat_sect[1] = mirror ? (use_first ? fat_1 : fat_0) : 0;
   fat->info_sect = lba + bpb->info_sect;
-  fat->data_sect = lba + bpb->res_sect_cnt + bpb->fat_cnt * bpb->sect_per_fat_32;
+  fat->data_sect =
+      lba + bpb->res_sect_cnt + bpb->fat_cnt * bpb->sect_per_fat_32;
 
   // Load FsInfo
   if (!ops->read(g_buf, fat->info_sect))
     return FAT_ERR_IO;
 
-  FsInfo* info = (FsInfo*)g_buf;
-  if (info->tail_sig != FSINFO_TAIL_SIG ||
-      info->head_sig != FSINFO_HEAD_SIG ||
-      info->struct_sig != FSINFO_STRUCT_SIG ||
-      info->next_free == 0xffffffff ||
+  FsInfo *info = (FsInfo *)g_buf;
+  if (info->tail_sig != FSINFO_TAIL_SIG || info->head_sig != FSINFO_HEAD_SIG ||
+      info->struct_sig != FSINFO_STRUCT_SIG || info->next_free == 0xffffffff ||
       info->free_cnt == 0xffffffff)
     return FAT_ERR_NOFAT;
 
   fat->last_used = info->next_free;
-  fat->free_cnt  = info->free_cnt;
+  fat->free_cnt = info->free_cnt;
 
   int name_len = strlen(name);
   if (name_len > sizeof(fat->name))
@@ -1117,7 +1035,7 @@ int fat_mount(DiskOps* ops, int partition, Fat* fat, const char* name)
   fat->name_len = name_len;
 
   fat->ops = *ops;
-  fat->sect = 0;   // Causes buffering on first call
+  fat->sect = 0; // Causes buffering on first call
 
   fat->next = g_fat_list;
   g_fat_list = fat;
@@ -1129,9 +1047,8 @@ int fat_mount(DiskOps* ops, int partition, Fat* fat, const char* name)
 // Syncronizes unwritten changes and removes the fat from the global list. All
 // file must be closed before calling this.
 
-int fat_umount(Fat* fat)
-{
-  Fat** it = &g_fat_list;
+int fat_umount(Fat *fat) {
+  Fat **it = &g_fat_list;
   while (*it && *it != fat)
     it = &(*it)->next;
 
@@ -1145,16 +1062,12 @@ int fat_umount(Fat* fat)
 //------------------------------------------------------------------------------
 // Synchronizes unwritten changes. Does not synchronize open files.
 
-int fat_sync(Fat* fat)
-{
-  return sync_fs(fat);
-}
+int fat_sync(Fat *fat) { return sync_fs(fat); }
 
 //------------------------------------------------------------------------------
 // Get information about a file or directory.
 
-int fat_stat(const char* path, DirInfo* info)
-{
+int fat_stat(const char *path, DirInfo *info) {
   Dir dir;
   Loc loc;
   int err = follow_path(&dir, &path, &loc);
@@ -1175,8 +1088,7 @@ int fat_stat(const char* path, DirInfo* info)
 //------------------------------------------------------------------------------
 // Unlinks (deletes) an existing file or empty directory.
 
-int fat_unlink(const char* path)
-{
+int fat_unlink(const char *path) {
   Dir dir;
   Loc loc;
   int err = follow_path(&dir, &path, &loc);
@@ -1186,14 +1098,13 @@ int fat_unlink(const char* path)
   if (dir_at_root(&dir))
     return FAT_ERR_DENIED;
 
-  Sfn* sfn = dir_ptr(&dir);
+  Sfn *sfn = dir_ptr(&dir);
   uint32_t clust = sfn_cluster(sfn);
 
   if (sfn->attr & (FAT_ATTR_RO | FAT_ATTR_SYS | FAT_ATTR_LABEL))
     return FAT_ERR_DENIED;
 
-  if (sfn->attr & FAT_ATTR_DIR)
-  {
+  if (sfn->attr & FAT_ATTR_DIR) {
     // Make sure the directory is empty
     Dir tmp = dir;
     dir_enter(&tmp, sfn_cluster(sfn));
@@ -1202,8 +1113,7 @@ int fat_unlink(const char* path)
     if (err)
       return err;
 
-    for (;;)
-    {
+    for (;;) {
       err = update_buf(tmp.fat, tmp.sect);
       if (err)
         return err;
@@ -1244,8 +1154,7 @@ int fat_unlink(const char* path)
 //  - FAT_TRUNC:   truncate the file
 //  - FAT_CREATE:  create file if not existing
 
-int fat_file_open(File* file, const char* path, uint8_t flags)
-{
+int fat_file_open(File *file, const char *path, uint8_t flags) {
   Dir dir;
   dir.fat = 0;
 
@@ -1273,7 +1182,7 @@ int fat_file_open(File* file, const char* path, uint8_t flags)
       return err;
   }
 
-  Sfn* sfn = dir_ptr(&dir);
+  Sfn *sfn = dir_ptr(&dir);
 
   file->fat = dir.fat;
   file->dir_sect = dir.sect;
@@ -1286,31 +1195,29 @@ int fat_file_open(File* file, const char* path, uint8_t flags)
   file->size = sfn->size;
   file->flags = flags;
 
-  if (file->size && flags & FAT_TRUNC)
-  {
+  if (file->size && flags & FAT_TRUNC) {
     file->size = 0;
     file->flags |= FAT_MODIFIED;
   }
 
-  return fat_file_seek(file, 0, (flags & FAT_APPEND) ? FAT_SEEK_END : FAT_SEEK_START);
+  return fat_file_seek(file, 0,
+                       (flags & FAT_APPEND) ? FAT_SEEK_END : FAT_SEEK_START);
 }
 
 //------------------------------------------------------------------------------
 // Closes a file. Updates the directory entry if modified. Writes back the write
 // buffer if dirty.
 
-int fat_file_close(File* file)
-{
+int fat_file_close(File *file) {
   if (!file->fat)
     return FAT_ERR_PARAM;
   return fat_file_sync(file);
 }
 
 //------------------------------------------------------------------------------
-int fat_file_read(File* file, void* buf, int len, int* bytes)
-{
+int fat_file_read(File *file, void *buf, int len, int *bytes) {
   *bytes = 0;
-  uint8_t* dst = buf;
+  uint8_t *dst = buf;
 
   if (!file->fat)
     return FAT_ERR_PARAM;
@@ -1320,8 +1227,7 @@ int fat_file_read(File* file, void* buf, int len, int* bytes)
 
   file->flags |= FAT_ACCESSED;
 
-  while (len && file->offset < file->size)
-  {
+  while (len && file->offset < file->size) {
     int idx = file->offset % 512;
     int cnt = LIMIT(len, LIMIT(512 - idx, file->size - file->offset));
     memcpy(dst, file->buf + idx, cnt);
@@ -1343,10 +1249,9 @@ int fat_file_read(File* file, void* buf, int len, int* bytes)
 // exceeds the allocated space. It return the error code and the number of bytes
 // written.
 
-int fat_file_write(File* file, const void* buf, int len, int* bytes)
-{
+int fat_file_write(File *file, const void *buf, int len, int *bytes) {
   int err = FAT_ERR_NONE;
-  const uint8_t* src = buf;
+  const uint8_t *src = buf;
   *bytes = 0;
 
   if (!file->fat)
@@ -1357,8 +1262,7 @@ int fat_file_write(File* file, const void* buf, int len, int* bytes)
 
   file->flags |= FAT_MODIFIED | FAT_ACCESSED;
 
-  while (len)
-  {
+  while (len) {
     int idx = file->offset % 512;
     int cnt = LIMIT(len, 512 - idx);
     memcpy(file->buf + idx, src, cnt);
@@ -1380,34 +1284,32 @@ int fat_file_write(File* file, const void* buf, int len, int* bytes)
 }
 
 //------------------------------------------------------------------------------
-// Seek into the file. This is internally used to update the file buffer and extend
-// the file when needed. For a user, this is used to ether:
+// Seek into the file. This is internally used to update the file buffer and
+// extend the file when needed. For a user, this is used to ether:
 //
 //  - Update the offset of subsequent reads and writes
 //  - Preallocate space in the file (just seek the number of bytes to allocate)
 //
-// Seeking backwards take more time as the cluster chain (often) must be followed
-// from the beginning.
+// Seeking backwards take more time as the cluster chain (often) must be
+// followed from the beginning.
 
-int fat_file_seek(File* file, int offset, int seek)
-{
+int fat_file_seek(File *file, int offset, int seek) {
   uint32_t ssect = file->sect;
   int64_t off64 = 0;
 
   if (!file->fat)
     return FAT_ERR_PARAM;
 
-  switch (seek)
-  {
-    case FAT_SEEK_START:
-      off64 = 0;
-      break;
-    case FAT_SEEK_CURR:
-      off64 = file->offset;
-      break;
-    case FAT_SEEK_END:
-      off64 = file->size;
-      break;
+  switch (seek) {
+  case FAT_SEEK_START:
+    off64 = 0;
+    break;
+  case FAT_SEEK_CURR:
+    off64 = file->offset;
+    break;
+  case FAT_SEEK_END:
+    off64 = file->size;
+    break;
   }
 
   off64 += offset;
@@ -1419,8 +1321,7 @@ int fat_file_seek(File* file, int offset, int seek)
   uint32_t dst_clust = off / clust_size;
   uint32_t src_clust = file->offset / clust_size;
 
-  if (dst_clust < src_clust)
-  {
+  if (dst_clust < src_clust) {
     // Backtracking not possible. Start scan from the beginning.
     file->clust = file->sclust;
     file->sect = clust_to_sect(file->fat, file->sclust);
@@ -1429,8 +1330,7 @@ int fat_file_seek(File* file, int offset, int seek)
   }
 
   // Follow the cluster chain. Expand when EOF.
-  for (int i = 0; i < dst_clust - src_clust; i++)
-  {
+  for (int i = 0; i < dst_clust - src_clust; i++) {
     uint32_t next;
     uint8_t flags;
     int err = get_fat(file->fat, file->clust, &next, &flags);
@@ -1440,8 +1340,7 @@ int fat_file_seek(File* file, int offset, int seek)
     if (flags & (CLUST_BAD | CLUST_FREE))
       return FAT_ERR_BROKEN;
 
-    if (flags & CLUST_LAST)
-    {
+    if (flags & CLUST_LAST) {
       err = stretch_chain(file->fat, file->clust, &next);
       if (err)
         return err;
@@ -1450,14 +1349,13 @@ int fat_file_seek(File* file, int offset, int seek)
     file->clust = next;
   }
 
-  file->sect = clust_to_sect(file->fat, file->clust) + ((off / 512) & file->fat->clust_msk);
+  file->sect = clust_to_sect(file->fat, file->clust) +
+               ((off / 512) & file->fat->clust_msk);
   file->offset = off;
 
   // Update file buffer when moving to new sector
-  if (file->sect != ssect)
-  {
-    if (file->flags & FAT_FILE_DIRTY)
-    {
+  if (file->sect != ssect) {
+    if (file->flags & FAT_FILE_DIRTY) {
       if (!file->fat->ops.write(file->buf, ssect))
         return FAT_ERR_IO;
       file->flags &= ~FAT_FILE_DIRTY;
@@ -1474,8 +1372,7 @@ int fat_file_seek(File* file, int offset, int seek)
 // Synchronizes a file. Writes back dirty file data. Updates directory timestamp
 // when accessed. Update directory size and timestamp when modified.
 
-int fat_file_sync(File* file)
-{
+int fat_file_sync(File *file) {
   int err;
   if (!file->fat)
     return FAT_ERR_PARAM;
@@ -1483,13 +1380,12 @@ int fat_file_sync(File* file)
   if (!file->fat->ops.write(file->buf, file->sect))
     return FAT_ERR_IO;
 
-  if (file->flags & (FAT_ACCESSED | FAT_MODIFIED))
-  {
+  if (file->flags & (FAT_ACCESSED | FAT_MODIFIED)) {
     err = update_buf(file->fat, file->dir_sect);
     if (err)
       return err;
 
-    Sfn* sfn = (Sfn*)(file->fat->buf + file->dir_idx);
+    Sfn *sfn = (Sfn *)(file->fat->buf + file->dir_idx);
     file->fat->flags |= FAT_BUF_DIRTY;
 
     uint16_t date, time;
@@ -1498,8 +1394,7 @@ int fat_file_sync(File* file)
     if (file->flags & FAT_ACCESSED)
       sfn->acc_date = date;
 
-    if (file->flags & FAT_MODIFIED)
-    {
+    if (file->flags & FAT_MODIFIED) {
       sfn->attr |= FAT_ATTR_ARCHIVE;
       sfn->size = file->size;
       sfn->mod_date = date;
@@ -1516,10 +1411,10 @@ int fat_file_sync(File* file)
 }
 
 //------------------------------------------------------------------------------
-// Creates and enter a directory. Don't know if there is any point in returning dir.
+// Creates and enter a directory. Don't know if there is any point in returning
+// dir.
 
-int fat_dir_create(Dir* dir, const char* path)
-{
+int fat_dir_create(Dir *dir, const char *path) {
   int err = follow_path(dir, &path, NULL);
   if (err != FAT_ERR_EOF)
     return err;
@@ -1546,7 +1441,7 @@ int fat_dir_create(Dir* dir, const char* path)
   if (err)
     return err;
 
-  Sfn* sfn = (Sfn*)dir->fat->buf;
+  Sfn *sfn = (Sfn *)dir->fat->buf;
   dir->fat->flags |= FAT_BUF_DIRTY;
 
   memset(sfn[0].name, ' ', sizeof(sfn->name));
@@ -1578,8 +1473,7 @@ int fat_dir_create(Dir* dir, const char* path)
 }
 
 //------------------------------------------------------------------------------
-int fat_dir_open(Dir* dir, const char* path)
-{
+int fat_dir_open(Dir *dir, const char *path) {
   int err = follow_path(dir, &path, NULL);
   if (err)
     return err;
@@ -1592,7 +1486,7 @@ int fat_dir_open(Dir* dir, const char* path)
   if (err)
     return err;
 
-  Sfn* sfn = dir_ptr(dir);
+  Sfn *sfn = dir_ptr(dir);
   if (0 == (sfn->attr & FAT_ATTR_DIR))
     return FAT_ERR_PATH;
 
@@ -1601,10 +1495,10 @@ int fat_dir_open(Dir* dir, const char* path)
 }
 
 //------------------------------------------------------------------------------
-// Read directory entry pointed to by dir. Use dir_next to advance directory pointer.
+// Read directory entry pointed to by dir. Use dir_next to advance directory
+// pointer.
 
-int fat_dir_read(Dir* dir, DirInfo* info)
-{
+int fat_dir_read(Dir *dir, DirInfo *info) {
   if (!dir->fat)
     return FAT_ERR_PARAM;
 
@@ -1617,7 +1511,7 @@ int fat_dir_read(Dir* dir, DirInfo* info)
     if (err)
       return err;
 
-    Sfn* sfn = dir_ptr(dir);
+    Sfn *sfn = dir_ptr(dir);
 
     if (sfn_is_last(sfn))
       return FAT_ERR_EOF;
@@ -1625,8 +1519,7 @@ int fat_dir_read(Dir* dir, DirInfo* info)
     if (sfn_is_free(sfn))
       continue;
 
-    if (sfn_is_lfn(sfn))
-    {
+    if (sfn_is_lfn(sfn)) {
       err = parse_lfn_name(dir);
       if (err)
         return err;
@@ -1639,8 +1532,7 @@ int fat_dir_read(Dir* dir, DirInfo* info)
       sfn = dir_ptr(dir);
       if (sfn_is_free(sfn) || g_crc != get_crc(sfn->name))
         return FAT_ERR_BROKEN;
-    }
-    else
+    } else
       parse_sfn_name(sfn->name);
 
     // Parsed filename (SFN or LFN) are in global buffer
@@ -1659,11 +1551,10 @@ int fat_dir_read(Dir* dir, DirInfo* info)
 
 //------------------------------------------------------------------------------
 // Advances the directory pointer. Returns EOF when the EOF marker is hit. The
-// user should not call this after that point. Call rewind to reset the directory
-// pointer to the beginning.
+// user should not call this after that point. Call rewind to reset the
+// directory pointer to the beginning.
 
-int fat_dir_next(Dir* dir)
-{
+int fat_dir_next(Dir *dir) {
   if (!dir->fat)
     return FAT_ERR_PARAM;
 
@@ -1672,8 +1563,7 @@ int fat_dir_next(Dir* dir)
 
 //------------------------------------------------------------------------------
 // Sets dir to point to the first entry in the directory.
-int fat_dir_rewind(Dir* dir)
-{
+int fat_dir_rewind(Dir *dir) {
   if (!dir->fat)
     return FAT_ERR_PARAM;
   dir_at_clust(dir, dir->sclust);
@@ -1681,19 +1571,11 @@ int fat_dir_rewind(Dir* dir)
 }
 
 //------------------------------------------------------------------------------
-const char* fat_get_error(int err)
-{
-  static const char* strs[] =
-  {
-    "FAT_ERR_NONE",
-    "FAT_ERR_NOFAT",
-    "FAT_ERR_BROKEN",
-    "FAT_ERR_IO",
-    "FAT_ERR_PARAM",
-    "FAT_ERR_PATH",
-    "FAT_ERR_EOF",
-    "FAT_ERR_DENIED",
-    "FAT_ERR_FULL",
+const char *fat_get_error(int err) {
+  static const char *strs[] = {
+      "FAT_ERR_NONE", "FAT_ERR_NOFAT",  "FAT_ERR_BROKEN",
+      "FAT_ERR_IO",   "FAT_ERR_PARAM",  "FAT_ERR_PATH",
+      "FAT_ERR_EOF",  "FAT_ERR_DENIED", "FAT_ERR_FULL",
   };
 
   err = -err;
@@ -1705,12 +1587,11 @@ const char* fat_get_error(int err)
 //------------------------------------------------------------------------------
 // Override this function if it is needed. It is declared weak.
 
-__attribute__((weak)) void fat_get_timestamp(Timestamp* ts)
-{
-  ts->day   = 1;
+__attribute__((weak)) void fat_get_timestamp(Timestamp *ts) {
+  ts->day = 1;
   ts->month = 1;
-  ts->year  = 1980;
-  ts->hour  = 0;
-  ts->min   = 0;
-  ts->sec   = 0;
+  ts->year = 1980;
+  ts->hour = 0;
+  ts->min = 0;
+  ts->sec = 0;
 }

@@ -2,11 +2,11 @@
 #define STDIO_H
 
 typedef struct {
-    const char* name;
+  const char *name;
 } FILE;
 
-void printf(const char* str);
-unsigned int scanf(char* buf, unsigned long long len);
+void printf(const char *str);
+unsigned int scanf(char *buf, unsigned long long len);
 char getchar_raw(void);
 
 void delay_ms(unsigned long long ms);
@@ -18,6 +18,6 @@ void set_crsr(unsigned long long x, unsigned long long y);
 void flip(void);
 
 /* --- file command --- */
-FILE fopen(const char* name);
+FILE fopen(const char *name);
 
-#endif //STDIO_H
+#endif // STDIO_H

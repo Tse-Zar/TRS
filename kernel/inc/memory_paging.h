@@ -16,15 +16,15 @@
 #define MAX_PAGES_FOR_APP 4096
 
 /* --- phisical memory map --- */
-void pmm_init(boot_info_t* bi);
-void* alloc_pages(unsigned long long p);
+void pmm_init(boot_info_t *bi);
+void *alloc_pages(unsigned long long p);
 void make_page_executable(unsigned long long vaddr);
-void free_page(void* page);
+void free_page(void *page);
 unsigned long long pmm_usable_pages(void);
 unsigned long long pmm_used_pages(void);
 unsigned long long pmm_total_pages(void);
 
 /* --- virtual memory map --- */
-void* vmm_init(void);
+void *vmm_init(void);
 
 #endif // MEMORY_PAGING_H
