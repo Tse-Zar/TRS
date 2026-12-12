@@ -4,10 +4,19 @@ TabWidth: 4
 UseTab: ForIndentation
 BreakBeforeBraces: Attach
 PointerAlignment: Left
+DerivePointerAlignment: false
 SpaceBeforeParens: Never
 IndentCaseLabels: true
-AllowShortIfStatementsOnASingleLine: WithoutElse
-AllowShortLoopsOnASingleLine: true
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
 AllowShortFunctionsOnASingleLine: All
 ColumnLimit: 0
 SortIncludes: false
+AlignConsecutiveMacros: AcrossEmptyLines
+AlignConsecutiveDeclarations:
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: false
+  AlignFunctionDeclarations: false
+  AlignFunctionPointers: false

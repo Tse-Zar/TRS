@@ -17,7 +17,7 @@ static int build_app_path(char* out, unsigned int cap, const char* cwd,
 		return -1;
 
 	unsigned int n = 0;
-	const char* prefix = "/dsk";
+	const char*  prefix = "/dsk";
 	while(prefix[n] && n + 1 < cap) {
 		out[n] = prefix[n];
 		n++;
@@ -68,7 +68,7 @@ static void command_parser(char* com) {
 	if(!com || *com == '\0')
 		return;
 
-	int argc = 0;
+	int   argc = 0;
 	char* argv[17];
 
 	while(*com && argc < 16) {
@@ -198,6 +198,17 @@ static void command_parser(char* com) {
 		printf("trs  \\`@_@'/  _)  >--.`.\n");
 		printf("    _{.:Y:_}_{{_,'    ) )\n");
 		printf("   {_}`-^{_} ```     (_/");
+
+		set_color(_Yantar, _TermBG);
+	} else if(strcmp(argv[0], "restrict") == 0) {
+		if(argc < 2) {
+			printf("\nt3rm: need\n\t- restrict {appname}");
+			return;
+		}
+
+		int rc = restrict_it(argv[1]);
+		if(rc != 0)
+			printf("\nt3rm: cannot restrict app");
 
 		set_color(_Yantar, _TermBG);
 	} else {

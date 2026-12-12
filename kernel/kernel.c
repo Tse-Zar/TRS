@@ -164,7 +164,7 @@ void kmain(boot_info_t* bi) {
 	dsp_print("Press any key for work!");
 
 	stream_t* kb = kbd_get_stream();
-	char c = 0;
+	char      c = 0;
 	while(1) {
 		if(stream_try_read(kb, &c, 1))
 			break;

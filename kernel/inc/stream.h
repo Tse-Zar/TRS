@@ -6,7 +6,7 @@
 #define STREAM_BUFFER_SIZE 4096
 
 typedef struct {
-	unsigned char buf[STREAM_BUFFER_SIZE];
+	unsigned char         buf[STREAM_BUFFER_SIZE];
 	volatile unsigned int head;
 	volatile unsigned int tail;
 } ringbuf_t;
@@ -15,7 +15,7 @@ typedef enum { ST_READ = 1,
                ST_WRITE = 2 } stream_flags_t;
 
 typedef struct stream {
-	ringbuf_t rb;
+	ringbuf_t         rb;
 	volatile unsigned flag;
 	volatile unsigned overflow;
 	int (*write)(struct stream* s, const void* dst, unsigned len);

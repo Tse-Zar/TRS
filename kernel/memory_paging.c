@@ -107,6 +107,26 @@ void* vmm_init(void) {
 	__asm__ volatile("mov %%cr3, %0" : "=r"(cr3));
 	return (void*)(cr3 & ~0xFFFULL);
 }
+
+void* alloc_pages_at(unsigned long long addr, unsigned long long n) {
+	if(!n || (addr & (PAGE_SIZE - 1)))
+		return 0;
+
+	unsigned long long start = addr / PAGE_SIZE;
+	if(start + n > total_pages)
+		return 0;
+
+	for(unsigned long long i = 0; i < n; ++i) {
+		if(BM_GET(start + i))
+			return 0;
+	}
+	for(unsigned long long i = 0; i < n; ++i) {
+		BM_SET(start + i);
+	}
+	used_pages += n;
+
+	return (void*)addr;
+}
 unsigned long long pmm_usable_pages(void) { return total_pages - used_pages; }
 
 unsigned long long pmm_total_pages(void) { return total_pages; }

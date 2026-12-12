@@ -6,14 +6,25 @@
 #include <stream.h>
 #include <string.h>
 
-#define APP_STACK_SIZE (64 * 1024)
-#define APP_BSS_SLACK 4
-
 extern void callapp(void* entry, void* slack_top);
+
+static proc_t procs[8];
+static int    current = -1;
+
+#include <string.h>
+
+const char* get_filename(const char* path) {
+	if(!path)
+		return NULL;
+
+	const char* slash = strrchr(path, '/');
+
+	return slash ? (slash + 1) : path;
+}
 
 int start_proc(const char* path) {
 	File file;
-	int bytes = 0;
+	int  bytes = 0;
 
 	if(!path || !*path)
 		return 1231;
@@ -66,6 +77,19 @@ int start_proc(const char* path) {
 		return 123;
 	}
 
+	proc_t* proc = &procs[++current];
+	proc->img_base = loaded_addr;
+	proc->img_pages = img_pages;
+	proc->stack_base = app_stack;
+	proc->stack_pages = APP_STACK_SIZE / PAGE_SIZE;
+	const char* fname = get_filename(path);
+	if(fname) {
+		strcpy(proc->name, fname);
+		proc->name[sizeof(proc->name) - 1] = '\0';
+	} else {
+		proc->name[0] = '\0';
+	}
+
 	callapp((void*)loaded_addr, (void*)(app_stack + APP_STACK_SIZE));
 
 	for(unsigned long long i = 0; i < img_pages + APP_BSS_SLACK; ++i) {
@@ -75,5 +99,44 @@ int start_proc(const char* path) {
 		free_page((void*)(app_stack + (i * PAGE_SIZE)));
 	}
 
+	current--;
 	return 0;
+}
+
+proc_t* proc_current(void) {
+	return &procs[current];
+}
+
+proc_t* proc_push(const char* name, unsigned long long img_base, unsigned long long img_pages, unsigned long long stack_base, unsigned long long stack_pages) {
+	if(current + 1 >= (int)(sizeof(procs) / sizeof(procs[0])))
+		return NULL;
+
+	proc_t* proc = &procs[++current];
+	proc->used = 1;
+	proc->img_base = img_base;
+	proc->img_pages = img_pages;
+	proc->stack_base = stack_base;
+	proc->stack_pages = stack_pages;
+	proc->name[0] = '\0';
+
+	if(name) {
+		unsigned int i = 0;
+		while(name[i] && i < PRO_NAME_MAX) {
+			proc->name[i] = name[i];
+			i++;
+		}
+
+		proc->name[i] = '\0';
+	}
+
+	return proc;
+}
+
+void proc_pop(void) {
+	if(current < 0) {
+		return;
+	}
+
+	procs[current].used = 0;
+	current--;
 }

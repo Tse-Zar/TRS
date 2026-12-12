@@ -32,9 +32,9 @@ int stream_try_read(stream_t* s, void* dst, unsigned int len) {
 	if(!(s->flag & ST_READ) || !dst)
 		return -1;
 
-	unsigned n = 0;
+	unsigned       n = 0;
 	unsigned char* p = (unsigned char*)dst;
-	unsigned f = irq_save();
+	unsigned       f = irq_save();
 	while(n < len && ringbuf_get(&s->rb, &p[n]) == 0)
 		n++;
 	irq_restore(f);

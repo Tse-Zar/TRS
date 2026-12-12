@@ -6,17 +6,20 @@
 #include <string.h>
 #include <sys.h>
 #include <timer.h>
+#include <dump.h>
 
 #define ABI_NAME_MAX 32
 
 typedef struct {
-	char name[ABI_NAME_MAX + 1];
-	unsigned int size;
+	char          name[ABI_NAME_MAX + 1];
+	unsigned int  size;
 	unsigned char attr;
 	unsigned char name_len;
 } AbiDirInfo;
 
-void syscall_init(void) { isr_install(SYSCALL_VECTOR, syscall_handler); }
+void syscall_init(void) {
+	isr_install(SYSCALL_VECTOR, syscall_handler);
+}
 
 void syscall_handler(_regs_t* reg) {
 	switch(reg->rax) {
@@ -27,7 +30,7 @@ void syscall_handler(_regs_t* reg) {
 			break;
 
 		case SYS_READ: {
-			char* buf = (char*)reg->rdx;
+			char*              buf = (char*)reg->rdx;
 			unsigned long long len = (unsigned long long)reg->rdi;
 
 			if(!buf || len == 0) {
@@ -35,7 +38,7 @@ void syscall_handler(_regs_t* reg) {
 				break;
 			}
 
-			stream_t* kbd = kbd_get_stream();
+			stream_t*          kbd = kbd_get_stream();
 			unsigned long long i = 0;
 
 			while(i < len) {
@@ -84,14 +87,14 @@ void syscall_handler(_regs_t* reg) {
 			break;
 		}
 		case SYS_READDIR: {
-			int slot = (int)(long long)reg->rdx;
+			int         slot = (int)(long long)reg->rdx;
 			AbiDirInfo* out = (AbiDirInfo*)reg->rdi;
 			if(!out) {
 				reg->rax = (unsigned long long)(long long)FAT_ERR_PARAM;
 				break;
 			}
 			DirInfo info;
-			int rc = fat32_dir_read(slot, &info);
+			int     rc = fat32_dir_read(slot, &info);
 			if(rc != FAT_ERR_NONE) {
 				reg->rax = rc;
 				break;
@@ -133,8 +136,17 @@ void syscall_handler(_regs_t* reg) {
 		}
 		case SYS_TRY_READ: {
 			char ch = 0;
-			int n = stream_try_read(kbd_get_stream(), &ch, 1);
+			int  n = stream_try_read(kbd_get_stream(), &ch, 1);
 			reg->rax = (n > 0) ? (unsigned long long)(unsigned char)ch : 0;
+			break;
+		}
+		case SYS_DUMP: {
+			reg->rax = (unsigned long long)(long long)dump_current(reg);
+			break;
+		}
+		case SYS_RESTRICT: {
+			const char* name = (const char*)reg->rdx;
+			reg->rax = (unsigned long long)(long long)restrict_dump(name);
 			break;
 		}
 		default:

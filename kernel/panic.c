@@ -14,7 +14,7 @@ static int in_panic = 0;
 
 static void out_dec(unsigned long long v) {
 	char buf[21];
-	int i = 20;
+	int  i = 20;
 
 	buf[i] = '\0';
 	if(v == 0)

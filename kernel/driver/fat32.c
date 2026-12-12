@@ -21,8 +21,8 @@ typedef struct {
 
 static unsigned int g_disk_id = 0;
 static unsigned int g_base_lba = 0;
-static Fat g_fat;
-static int g_mounted = 0;
+static Fat          g_fat;
+static int          g_mounted = 0;
 
 static DirSlot g_dirs[MAX_OPENDIRS];
 

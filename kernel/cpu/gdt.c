@@ -4,18 +4,18 @@
 #define GDT_ENTRIES 7
 
 typedef struct {
-	unsigned int reserved0;
+	unsigned int       reserved0;
 	unsigned long long rsp0, rsp1, rsp2;
 	unsigned long long reserved1;
 	unsigned long long ist[7];
 	unsigned long long reserved2;
-	unsigned short reserved3;
-	unsigned short iomap_base;
+	unsigned short     reserved3;
+	unsigned short     iomap_base;
 } __attribute__((packed)) tss_t;
 
 static gdt_entry gdt[GDT_ENTRIES + 1];
-static gdt_ptr gdt_p;
-static tss_t tss;
+static gdt_ptr   gdt_p;
+static tss_t     tss;
 
 static unsigned char df_stack[8192] __attribute__((aligned(16)));
 
@@ -31,7 +31,7 @@ static void gdt_set_gate(int i, unsigned int base, unsigned int limit,
 
 static void gdt_set_tss(int i) {
 	unsigned long long base = (unsigned long long)&tss;
-	unsigned int limit = sizeof(tss) - 1;
+	unsigned int       limit = sizeof(tss) - 1;
 
 	gdt[i].limit_low = (unsigned short)(limit & 0xFFFF);
 	gdt[i].base_low = (unsigned short)(base & 0xFFFF);

@@ -11,29 +11,29 @@
 #include <io.h>
 #include <string.h>
 
-#define ATA_REG_DATA 0
-#define ATA_REG_FEATURES 1
-#define ATA_REG_SECCOUNT 2
-#define ATA_REG_LBA0 3
-#define ATA_REG_LBA1 4
-#define ATA_REG_LBA2 5
-#define ATA_REG_DRIVE 6
-#define ATA_REG_STATUS 7
-#define ATA_REG_COMMAND 7
+#define ATA_REG_DATA      0
+#define ATA_REG_FEATURES  1
+#define ATA_REG_SECCOUNT  2
+#define ATA_REG_LBA0      3
+#define ATA_REG_LBA1      4
+#define ATA_REG_LBA2      5
+#define ATA_REG_DRIVE     6
+#define ATA_REG_STATUS    7
+#define ATA_REG_COMMAND   7
 
-#define ATA_SR_BSY 0x80
-#define ATA_SR_DF 0x20
-#define ATA_SR_DRQ 0x08
-#define ATA_SR_ERR 0x01
+#define ATA_SR_BSY        0x80
+#define ATA_SR_DF         0x20
+#define ATA_SR_DRQ        0x08
+#define ATA_SR_ERR        0x01
 
-#define ATA_CMD_READ_PIO 0x20
-#define ATA_CMD_IDENTIFY 0xEC
+#define ATA_CMD_READ_PIO  0x20
+#define ATA_CMD_IDENTIFY  0xEC
 #define ATA_CMD_WRITE_PIO 0x30
-#define ATA_CMD_FLUSH 0xE7
+#define ATA_CMD_FLUSH     0xE7
 
-#define ATA_LBA28_MAX 0x0FFFFFFFFULL
+#define ATA_LBA28_MAX     0x0FFFFFFFFULL
 
-static disk_t disks[DISK_MAX];
+static disk_t       disks[DISK_MAX];
 static unsigned int disk_num = 0;
 
 static void ata_delay400(unsigned short ctrl) {
@@ -150,7 +150,7 @@ int read_disk(unsigned int id, unsigned long long lba, unsigned int count,
 
 	unsigned short io = disks[id].io_base;
 	unsigned short ctrl = disks[id].ctrl_base;
-	unsigned char drive = disks[id].drive;
+	unsigned char  drive = disks[id].drive;
 
 	if(ata_wait_bsy(io) != 0)
 		return -1;
@@ -191,7 +191,7 @@ int write_disk(unsigned int id, unsigned long long lba, unsigned int count,
 
 	unsigned short io = disks[id].io_base;
 	unsigned short ctrl = disks[id].ctrl_base;
-	unsigned char drive = disks[id].drive;
+	unsigned char  drive = disks[id].drive;
 
 	if(ata_wait_bsy(io) != 0)
 		return -1;

@@ -13,26 +13,26 @@
 #include <pic.h>
 #include <string.h>
 
-#define IDT_ENTRIES 256
+#define IDT_ENTRIES     256
 #define IDT_FLAGS_RINGO 0x8E
 
 typedef struct {
 	unsigned short offset_low;
 	unsigned short selector;
-	unsigned char zero;
-	unsigned char flags;
+	unsigned char  zero;
+	unsigned char  flags;
 	unsigned short offset_mid;
-	unsigned int offset_high;
-	unsigned int reserved;
+	unsigned int   offset_high;
+	unsigned int   reserved;
 } __attribute__((packed)) idt_entry_t;
 
 typedef struct {
 	unsigned short limit;
-	unsigned long base;
+	unsigned long  base;
 } __attribute__((packed)) idt_ptr_t;
 
 static idt_entry_t idt[IDT_ENTRIES];
-static idt_ptr_t idt_ptr;
+static idt_ptr_t   idt_ptr;
 
 static isr_handler_t isr_handlers[256];
 static isr_handler_t irq_handlers[16];

@@ -17,9 +17,9 @@ typedef struct {
 	unsigned int width;
 } __attribute__((packed)) psf_header;
 
-static long dsp_y = 0, dsp_x = 0;
-static psf_header* font;
-static unsigned int bg = _Crust, fg = _PureWhite;
+static long            dsp_y = 0, dsp_x = 0;
+static psf_header*     font;
+static unsigned int    bg = _Crust, fg = _PureWhite;
 static framebuf_info_t fb;
 static framebuf_info_t back;
 
@@ -41,9 +41,9 @@ static void check_scroll_or_new_line(void) {
 	}
 
 	if(dsp_y + font->height > back.height) {
-		unsigned int* dst = (unsigned int*)back.base;
+		unsigned int*      dst = (unsigned int*)back.base;
 		unsigned long long total_fb = back.height * back.pitch / 4;
-		unsigned int line = font->height * back.pitch / 4;
+		unsigned int       line = font->height * back.pitch / 4;
 		memmove(dst, ((unsigned int*)back.base + line),
 		        (total_fb - line) * sizeof(unsigned int));
 
@@ -57,7 +57,7 @@ static void check_scroll_or_new_line(void) {
 
 void dsp_clear(void) {
 	unsigned int* dst = (unsigned int*)back.base;
-	unsigned int total = (back.pitch / 4) * back.height;
+	unsigned int  total = (back.pitch / 4) * back.height;
 	for(unsigned int i = 0; i < total; ++i) {
 		dst[i] = bg;
 	}
@@ -114,7 +114,7 @@ void dsp_print_dec(int num) {
 
 void dsp_putchar(char c) {
 	unsigned int* dst = (unsigned int*)back.base;
-	bool is_b = false;
+	bool          is_b = false;
 
 	check_scroll_or_new_line();
 
@@ -145,7 +145,7 @@ void dsp_putchar(char c) {
 	}
 
 	unsigned char* font_glyphs = (unsigned char*)font + font->headersize;
-	unsigned int bytes_per_line = font->charsize / font->height;
+	unsigned int   bytes_per_line = font->charsize / font->height;
 	unsigned char* glyph_data = font_glyphs + (glyph * font->charsize);
 
 	for(unsigned int i = 0; i < font->height; ++i) {
@@ -194,7 +194,7 @@ void dsp_set_color(unsigned int col_fg, unsigned int col_bg) {
 }
 
 void dsp_print_hex(unsigned long long v) {
-	char buf[19];
+	char        buf[19];
 	const char* hex = "0123456789abcdef";
 
 	buf[0] = '0';

@@ -12,5 +12,7 @@
 /* --- process --- */
 int process_start(const char* name);
 unsigned long long get_ticks(void);
+int dump_it(void);
+int restrict_it(const char* name);
 
 #endif // STDLIB_H

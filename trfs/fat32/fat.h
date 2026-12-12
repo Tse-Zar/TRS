@@ -57,44 +57,44 @@ typedef struct {
 } DiskOps;
 
 typedef struct {
-	uint8_t hour;
-	uint8_t min;
-	uint8_t sec;
-	uint8_t day;
-	uint8_t month;
+	uint8_t  hour;
+	uint8_t  min;
+	uint8_t  sec;
+	uint8_t  day;
+	uint8_t  month;
 	uint16_t year;
 } Timestamp;
 
 typedef struct Fat {
 	struct Fat* next;
-	DiskOps ops;
-	uint32_t clust_msk;
-	uint32_t clust_cnt;
-	uint32_t info_sect;
-	uint32_t fat_sect[2];
-	uint32_t data_sect;
-	uint32_t root_clust;
-	uint32_t last_used;
-	uint32_t free_cnt;
-	uint32_t sect;
-	uint8_t buf[512];
-	uint8_t flags;
-	uint8_t clust_shift;
-	uint8_t name_len;
-	char name[32];
+	DiskOps     ops;
+	uint32_t    clust_msk;
+	uint32_t    clust_cnt;
+	uint32_t    info_sect;
+	uint32_t    fat_sect[2];
+	uint32_t    data_sect;
+	uint32_t    root_clust;
+	uint32_t    last_used;
+	uint32_t    free_cnt;
+	uint32_t    sect;
+	uint8_t     buf[512];
+	uint8_t     flags;
+	uint8_t     clust_shift;
+	uint8_t     name_len;
+	char        name[32];
 } Fat;
 
 typedef struct {
 	Timestamp created;
 	Timestamp modified;
-	uint32_t size;
-	uint8_t attr;
-	char name[255];
-	uint8_t name_len;
+	uint32_t  size;
+	uint8_t   attr;
+	char      name[255];
+	uint8_t   name_len;
 } DirInfo;
 
 typedef struct {
-	Fat* fat;
+	Fat*     fat;
 	uint32_t sclust;
 	uint32_t clust;
 	uint32_t sect;
@@ -102,7 +102,7 @@ typedef struct {
 } Dir;
 
 typedef struct {
-	Fat* fat;
+	Fat*     fat;
 	uint32_t dir_sect;
 	uint32_t sclust;
 	uint32_t clust;
@@ -110,9 +110,9 @@ typedef struct {
 	uint32_t size;
 	uint32_t offset;
 	uint16_t dir_idx;
-	uint8_t attr;
-	uint8_t flags;
-	uint8_t buf[512];
+	uint8_t  attr;
+	uint8_t  flags;
+	uint8_t  buf[512];
 } File;
 
 //------------------------------------------------------------------------------

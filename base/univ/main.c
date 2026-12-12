@@ -36,12 +36,12 @@ enum {
 	WOLF_CROWD = 1,
 	WOLF_SATIETY = 8,
 };
-#define GRASS_SPREAD_DAY_PCT 25
+#define GRASS_SPREAD_DAY_PCT   25
 #define GRASS_SPREAD_NIGHT_PCT 5
 
-#define TICK_MS 60
-#define BG _DarkerCrust
-#define _Dirt 0x635147
+#define TICK_MS                60
+#define BG                     _DarkerCrust
+#define _Dirt                  0x635147
 #ifndef FIXED_SEED
 #define FIXED_SEED 0
 #endif
@@ -52,17 +52,17 @@ typedef enum { EMPTY,
                WOLF,
                DIRT } Type;
 typedef struct {
-	uint8_t type;
-	int16_t energy;
+	uint8_t  type;
+	int16_t  energy;
 	uint32_t stamp;
-	uint8_t satiety;
-	uint8_t root;
+	uint8_t  satiety;
+	uint8_t  root;
 } Cell;
 
-static Cell grid[N];
-static int grassland;
+static Cell     grid[N];
+static int      grassland;
 static uint32_t tick;
-static char border[W + 3];
+static char     border[W + 3];
 
 static uint64_t rng;
 static uint64_t splitmix64(uint64_t* s) {
@@ -156,8 +156,8 @@ static void init_world(void) {
 static void step(int hour) {
 	tick++;
 	bool daytime = hour >= DAY_FROM && hour < DAY_TO;
-	int q = daytime ? GRASS_SPREAD_DAY_PCT : GRASS_SPREAD_NIGHT_PCT;
-	int gmax = N * GRASS_CAP_PCT / 100;
+	int  q = daytime ? GRASS_SPREAD_DAY_PCT : GRASS_SPREAD_NIGHT_PCT;
+	int  gmax = N * GRASS_CAP_PCT / 100;
 
 	for(int i = 0; i < N; i++) {
 		if(grid[i].type == DIRT) {
@@ -201,7 +201,7 @@ static void step(int hour) {
 	}
 
 	for(int li = 0; li < n; li++) {
-		int i = list[li];
+		int   i = list[li];
 		Cell* c = &grid[i];
 		if((c->type != SHEEP && c->type != WOLF) || c->stamp == tick)
 			continue;
@@ -221,7 +221,7 @@ static void step(int hour) {
 			if(wa) {
 				int best = -1, cnt = 0;
 				for(int k = 0; k < nnb; k++) {
-					int j = nb[k];
+					int     j = nb[k];
 					uint8_t t = grid[j].type;
 					if(t != EMPTY && t != GRASS)
 						continue;
@@ -239,7 +239,7 @@ static void step(int hour) {
 			} else {
 				int gr = -1, em = -1, ng = 0, ne = 0;
 				for(int k = 0; k < nnb; k++) {
-					int j = nb[k];
+					int     j = nb[k];
 					uint8_t t = grid[j].type;
 					if(t == GRASS) {
 						ng++;
@@ -260,7 +260,7 @@ static void step(int hour) {
 				c->satiety--;
 			int pr = -1, np = 0, em = -1, ne = 0;
 			for(int k = 0; k < nnb; k++) {
-				int j = nb[k];
+				int     j = nb[k];
 				uint8_t t = grid[j].type;
 				if(t == SHEEP && !c->satiety) {
 					np++;
@@ -299,11 +299,11 @@ static void step(int hour) {
 		c->stamp = tick;
 
 		if(dest >= 0) {
-			int T = c->type == WOLF ? WOLF_REPRO : SHEEP_REPRO;
-			int K = c->type == WOLF ? WOLF_CROWD : SHEEP_CROWD;
+			int     T = c->type == WOLF ? WOLF_REPRO : SHEEP_REPRO;
+			int     K = c->type == WOLF ? WOLF_CROWD : SHEEP_CROWD;
 			uint8_t dr = grid[dest].root;
 			if(c->energy >= T && crowd < K) {
-				int half = c->energy / 2;
+				int  half = c->energy / 2;
 				Cell child = *c;
 				child.energy = (int16_t)half;
 				c->energy = (int16_t)(c->energy - half);
@@ -355,7 +355,7 @@ static Stats stats(void) {
 
 static void print_num(unsigned v, int width) {
 	char b[12];
-	int i = 11;
+	int  i = 11;
 	b[i] = '\0';
 	do {
 		b[--i] = (char)('0' + v % 10);
@@ -374,7 +374,7 @@ static void print_hh(unsigned v) {
 }
 static void print_u64(uint64_t v) {
 	char b[21];
-	int i = 20;
+	int  i = 20;
 	b[i--] = '\0';
 	do {
 		b[i--] = (char)('0' + v % 10);
@@ -386,7 +386,7 @@ static void print_u64(uint64_t v) {
 static unsigned long long last_fg;
 static void put_cell(uint8_t t) {
 	unsigned long long fg;
-	char ch;
+	char               ch;
 	switch(t) {
 		case GRASS:
 			fg = _Green;
@@ -462,7 +462,7 @@ static void render(int day, int hour, Stats st, uint64_t seed, bool dead) {
 		printf("seed ");
 		print_u64(seed);
 	}
-	printf("   [c] exit\n");
+	printf("   [c] exit [q] dump\n");
 }
 
 int main(void) {
@@ -487,7 +487,7 @@ int main(void) {
 	int day = 1, hour = DAY_FROM;
 	while(true) {
 		Stats st = stats();
-		bool dead = st.sheep == 0 && st.wolf == 0;
+		bool  dead = st.sheep == 0 && st.wolf == 0;
 		render(day, hour, st, seed, dead);
 		if(dead) {
 			for(int i = 0; i < 100; i++) {
@@ -504,10 +504,14 @@ int main(void) {
 		}
 		for(int i = 0; i < TICK_MS / 30; i++) {
 			delay_ms(30);
-			if(getchar_raw() == 'c') {
+			char c = getchar_raw();
+			if(c == 'c') {
 				set_color(_Yantar, _TermBG);
 				cli_clear();
 				return 0;
+			}
+			if(c == 'q') {
+				dump_it();
 			}
 		}
 	}

@@ -15,29 +15,29 @@ static const unsigned char esp_type_guid[16] = {
     0xBA, 0x4B, 0x00, 0xA0, 0xC9, 0x3E, 0xC9, 0x3B};
 
 typedef struct {
-	unsigned char sig[8];
-	unsigned int revision;
-	unsigned int header_size;
-	unsigned int header_crc;
-	unsigned int reserved;
+	unsigned char      sig[8];
+	unsigned int       revision;
+	unsigned int       header_size;
+	unsigned int       header_crc;
+	unsigned int       reserved;
 	unsigned long long my_lba;
 	unsigned long long alt_lba;
 	unsigned long long first_usable;
 	unsigned long long last_usable;
-	unsigned char disk_guid[16];
+	unsigned char      disk_guid[16];
 	unsigned long long parts_lba;
-	unsigned int parts_count;
-	unsigned int parts_size;
-	unsigned int parts_crc;
+	unsigned int       parts_count;
+	unsigned int       parts_size;
+	unsigned int       parts_crc;
 } __attribute__((packed)) gpt_header_t;
 
 typedef struct {
-	unsigned char type_guid[16];
-	unsigned char part_guid[16];
+	unsigned char      type_guid[16];
+	unsigned char      part_guid[16];
 	unsigned long long first_lba;
 	unsigned long long last_lba;
 	unsigned long long attrs;
-	unsigned short name[36];
+	unsigned short     name[36];
 } __attribute__((packed)) gpt_entry_t;
 
 int gpt_find_partition(unsigned int disk_id, const unsigned char* type_guid,

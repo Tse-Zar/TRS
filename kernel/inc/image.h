@@ -4,9 +4,9 @@
 #include <bootinfo.h>
 
 #define _PanicGraphit 0x121212
-#define _PanicDark 0x1a1a1a
-#define _PanicRed 0xff4444
-#define _PanicOrange 0xff6b00
+#define _PanicDark    0x1a1a1a
+#define _PanicRed     0xff4444
+#define _PanicOrange  0xff6b00
 
 void dsp_init(framebuf_info_t frame);
 void dsp_set_color(unsigned int col_fg, unsigned int col_bg);

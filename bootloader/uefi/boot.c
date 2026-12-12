@@ -12,34 +12,34 @@
 #include <efi.h>
 #include <efilib.h>
 
-#define EFER_MSR 0xC0000080ULL
-#define EFER_NXE (1ULL << 11)
-#define PG 0x1000ULL
+#define EFER_MSR       0xC0000080ULL
+#define EFER_NXE       (1ULL << 11)
+#define PG             0x1000ULL
 
-#define KERNEL_PATH L"\\space\\sys\\kern\\kernel.bin"
+#define KERNEL_PATH    L"\\space\\sys\\kern\\kernel.bin"
 #define KERN_BSS_SLACK 256
-#define LOW_TOP 0x100000000ULL
-#define MAP_SLACK 0x8000
-#define MMIO_SLACK 0x10000000ULL
+#define LOW_TOP        0x100000000ULL
+#define MAP_SLACK      0x8000
+#define MMIO_SLACK     0x10000000ULL
 
 typedef struct {
 	unsigned long long e[512];
 } __attribute__((aligned(4096))) pt_t;
 
-static EFI_HANDLE _imagehandle;
+static EFI_HANDLE  _imagehandle;
 static boot_info_t _bootinfo;
-static pt_t* _pml4;
+static pt_t*       _pml4;
 
 static EFI_GUID img_guid = EFI_LOADED_IMAGE_PROTOCOL_GUID;
 static EFI_GUID sfs_guid = EFI_SIMPLE_FILE_SYSTEM_PROTOCOL_GUID;
 static EFI_GUID gop_guid = EFI_GRAPHICS_OUTPUT_PROTOCOL_GUID;
 
-static unsigned char* _bmap;
+static unsigned char*     _bmap;
 static unsigned long long _bmap_pages, _bmap_phys;
 static unsigned long long _total_pages, _ram_top;
 
 static EFI_MEMORY_DESCRIPTOR* _mmap;
-static unsigned long long _mmap_size, _mmap_dsize, _mmap_key, _mmap_phys,
+static unsigned long long     _mmap_size, _mmap_dsize, _mmap_key, _mmap_phys,
     _mmap_buf_pages;
 static unsigned long long _kern_phys, _kern_pages, _kern_code_pages,
     _kern_entry, _kern_size;
@@ -62,7 +62,7 @@ static unsigned long long pages_of(unsigned long long bytes) {
 }
 
 void* b_memcpy(void* dst, const void* src, size_t len) {
-	unsigned char* d = (unsigned char*)dst;
+	unsigned char*       d = (unsigned char*)dst;
 	const unsigned char* s = (const unsigned char*)src;
 
 	while(len > 0 && ((uintptr_t)d & 3) != 0) {
@@ -134,9 +134,9 @@ static void map_4k(unsigned long long vaddr, unsigned long long paddr,
                    unsigned long long bytes, unsigned long long flags) {
 	for(unsigned long long i = 0; i < bytes; i += PG) {
 		unsigned long long v = vaddr + i;
-		pt_t* pdpt = sub_table(&_pml4->e[(v >> 39) & 511]);
-		pt_t* pd = sub_table(&pdpt->e[(v >> 30) & 511]);
-		pt_t* pt = sub_table(&pd->e[(v >> 21) & 511]);
+		pt_t*              pdpt = sub_table(&_pml4->e[(v >> 39) & 511]);
+		pt_t*              pd = sub_table(&pdpt->e[(v >> 30) & 511]);
+		pt_t*              pt = sub_table(&pd->e[(v >> 21) & 511]);
 
 		pt->e[(v >> 12) & 511] = ((paddr + i) & PTE_ADDR) | flags | PTE_P;
 	}
@@ -219,7 +219,7 @@ static EFI_STATUS read_map(void* buf, unsigned long long cap, UINTN* size,
 	UINTN k = 0;
 	UINTN d = 0;
 
-	UINT32 ver = 0;
+	UINT32     ver = 0;
 	EFI_STATUS rc =
 	    uefi_call_wrapper(BS->GetMemoryMap, 5, &sz, buf, &k, &d, &ver);
 	*size = sz;
@@ -379,14 +379,14 @@ static void map_kernel(void) {
 }
 
 static void keep_loader_mapped(EFI_MEMORY_DESCRIPTOR* probe,
-                               unsigned long long size,
-                               unsigned long long dsize) {
+                               unsigned long long     size,
+                               unsigned long long     dsize) {
 	unsigned long long base = _img_base & ~0xFFFULL;
 	unsigned long long pages = _img_pages;
 	if(!pages) {
 		for(unsigned long long i = 0; i * dsize < size; ++i) {
 			EFI_MEMORY_DESCRIPTOR* d = DESC_AT(probe, dsize, i);
-			unsigned long long end = d->PhysicalStart + d->NumberOfPages * PG;
+			unsigned long long     end = d->PhysicalStart + d->NumberOfPages * PG;
 
 			if(_img_base >= d->PhysicalStart && _img_base < end) {
 				base = d->PhysicalStart & ~0xFFFULL;
@@ -410,7 +410,7 @@ static void init_framebuf(void) {
 
 	UINT32 best = gop->Mode->Mode, bestpx = 0;
 	for(UINT32 i = 0; i < gop->Mode->MaxMode; ++i) {
-		UINTN sz;
+		UINTN                                 sz;
 		EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* mi = NULL;
 
 		if(uefi_call_wrapper(gop->QueryMode, 4, gop, i, &sz, &mi) != EFI_SUCCESS)
@@ -427,9 +427,9 @@ static void init_framebuf(void) {
 		uefi_call_wrapper(gop->SetMode, 2, gop, best);
 
 	EFI_GRAPHICS_OUTPUT_MODE_INFORMATION* mi = gop->Mode->Info;
-	unsigned int rm;
-	unsigned int gm;
-	unsigned int bm;
+	unsigned int                          rm;
+	unsigned int                          gm;
+	unsigned int                          bm;
 	switch(mi->PixelFormat) {
 		case PixelRedGreenBlueReserved8BitPerColor:
 			rm = 0xFF0000;
@@ -523,7 +523,7 @@ efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE* SystemTable) {
 	if(uefi_call_wrapper(fs->OpenVolume, 2, fs, &root) != EFI_SUCCESS)
 		fatal("open volume");
 
-	unsigned long long size, desc_size;
+	unsigned long long     size, desc_size;
 	EFI_MEMORY_DESCRIPTOR* probe = probe_map(&size, &desc_size);
 
 	_ram_top = 0;

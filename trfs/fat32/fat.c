@@ -5,24 +5,24 @@
 #include <string.h>
 
 //------------------------------------------------------------------------------
-#define LIMIT(a, b) ((a) < (b) ? (a) : (b))
+#define LIMIT(a, b)       ((a) < (b) ? (a) : (b))
 
-#define FSINFO_HEAD_SIG 0x41615252
+#define FSINFO_HEAD_SIG   0x41615252
 #define FSINFO_STRUCT_SIG 0x61417272
-#define FSINFO_TAIL_SIG 0xaa550000
+#define FSINFO_TAIL_SIG   0xaa550000
 
-#define MBR_PART_OFF 446
+#define MBR_PART_OFF      446
 
-#define EXT_FLAG_MIRROR (1 << 7)
-#define EXT_FLAG_ACT 0x000f
-#define EXT_FLAG_SECOND 0x0001
+#define EXT_FLAG_MIRROR   (1 << 7)
+#define EXT_FLAG_ACT      0x000f
+#define EXT_FLAG_SECOND   0x0001
 
-#define LFN_HEAD_MSK 0x40
-#define LFN_SEQ_MSK 0x1f
+#define LFN_HEAD_MSK      0x40
+#define LFN_SEQ_MSK       0x1f
 
-#define SFN_FREE 0xe5
-#define SFN_LAST 0x00
-#define SFN_PAD 0x20
+#define SFN_FREE          0xe5
+#define SFN_LAST          0x00
+#define SFN_PAD           0x20
 
 //------------------------------------------------------------------------------
 enum {
@@ -41,10 +41,10 @@ enum {
 typedef struct __attribute__((packed)) {
 	uint8_t boot[446];
 	struct {
-		uint8_t status;
-		uint8_t reserved_0[3];
-		uint8_t type;
-		uint8_t reserved_1[3];
+		uint8_t  status;
+		uint8_t  reserved_0[3];
+		uint8_t  type;
+		uint8_t  reserved_1[3];
 		uint32_t lba;
 		uint32_t size;
 	} part[4];
@@ -52,15 +52,15 @@ typedef struct __attribute__((packed)) {
 } Mbr;
 
 typedef struct __attribute__((packed)) {
-	uint8_t jump[3];
-	char name[8];
+	uint8_t  jump[3];
+	char     name[8];
 	uint16_t bytes_per_sect;
-	uint8_t sect_per_clust;
+	uint8_t  sect_per_clust;
 	uint16_t res_sect_cnt;
-	uint8_t fat_cnt;
+	uint8_t  fat_cnt;
 	uint16_t root_ent_cnt;
 	uint16_t sect_cnt_16;
-	uint8_t media;
+	uint8_t  media;
 	uint16_t sect_per_fat_16;
 	uint16_t sect_per_track;
 	uint16_t head_cnt;
@@ -68,37 +68,37 @@ typedef struct __attribute__((packed)) {
 	uint32_t sect_cnt_32;
 	uint32_t sect_per_fat_32;
 	uint16_t ext_flags;
-	uint8_t minor;
-	uint8_t major;
+	uint8_t  minor;
+	uint8_t  major;
 	uint32_t root_cluster;
 	uint16_t info_sect;
 	uint16_t copy_bpb_sector;
-	uint8_t reserved_0[12];
-	uint8_t drive_num;
-	uint8_t reserved_1;
-	uint8_t boot_sig;
+	uint8_t  reserved_0[12];
+	uint8_t  drive_num;
+	uint8_t  reserved_1;
+	uint8_t  boot_sig;
 	uint32_t volume_id;
-	char volume_label[11];
-	char fs_type[8];
-	uint8_t reserved_2[420];
-	uint8_t sign[2];
+	char     volume_label[11];
+	char     fs_type[8];
+	uint8_t  reserved_2[420];
+	uint8_t  sign[2];
 } Bpb;
 
 typedef struct __attribute__((packed)) {
 	uint32_t head_sig;
-	uint8_t reserved_0[480];
+	uint8_t  reserved_0[480];
 	uint32_t struct_sig;
 	uint32_t free_cnt;
 	uint32_t next_free;
-	uint8_t reserved_1[12];
+	uint8_t  reserved_1[12];
 	uint32_t tail_sig;
 } FsInfo;
 
 typedef struct __attribute__((packed)) {
-	uint8_t name[11];
-	uint8_t attr;
-	uint8_t reserved;
-	uint8_t tenth;
+	uint8_t  name[11];
+	uint8_t  attr;
+	uint8_t  reserved;
+	uint8_t  tenth;
 	uint16_t cre_time;
 	uint16_t cre_date;
 	uint16_t acc_date;
@@ -112,14 +112,14 @@ typedef struct __attribute__((packed)) {
 typedef union __attribute__((packed)) {
 	uint8_t raw[32];
 	struct {
-		uint8_t seq;
-		uint8_t name0[10];
-		uint8_t attr;
-		uint8_t type;
-		uint8_t crc;
-		uint8_t name1[12];
+		uint8_t  seq;
+		uint8_t  name0[10];
+		uint8_t  attr;
+		uint8_t  type;
+		uint8_t  crc;
+		uint8_t  name1[12];
 		uint16_t clust;
-		uint8_t name2[4];
+		uint8_t  name2[4];
 	};
 } Lfn;
 
@@ -134,9 +134,9 @@ static Fat* g_fat_list;
 static uint8_t g_lfn_indices[13] = {1, 3, 5, 7, 9, 14, 16,
                                     18, 20, 22, 24, 28, 30};
 
-static uint8_t g_buf[512];
+static uint8_t  g_buf[512];
 static uint16_t g_len;
-static uint8_t g_crc;
+static uint8_t  g_crc;
 
 //------------------------------------------------------------------------------
 static char to_upper(char c) { return (c >= 'a' && c <= 'z') ? c & ~0x20 : c; }
@@ -144,7 +144,8 @@ static char to_upper(char c) { return (c >= 'a' && c <= 'z') ? c & ~0x20 : c; }
 //------------------------------------------------------------------------------
 static int subpath_len(const char* path) {
 	int i;
-	for(i = 0; path[i] && path[i] != '/'; i++);
+	for(i = 0; path[i] && path[i] != '/'; i++)
+		;
 	return i;
 }
 
@@ -268,8 +269,8 @@ static int sync_fs(Fat* fat) {
 static int get_fat(Fat* fat, uint32_t clust, uint32_t* out_val,
                    uint8_t* out_flags) {
 	uint32_t* items = (uint32_t*)fat->buf;
-	uint32_t sect = fat->fat_sect[0] + clust / 128; // Active FAT
-	uint32_t idx = clust % 128;
+	uint32_t  sect = fat->fat_sect[0] + clust / 128; // Active FAT
+	uint32_t  idx = clust % 128;
 
 	int err = update_buf(fat, sect);
 	if(err)
@@ -277,7 +278,7 @@ static int get_fat(Fat* fat, uint32_t clust, uint32_t* out_val,
 
 	// Upper nibble is ignored
 	uint32_t val = items[idx] & 0x0fffffff;
-	uint8_t flags;
+	uint8_t  flags;
 
 	if(val == 0)
 		flags = CLUST_FREE;
@@ -299,8 +300,8 @@ static int get_fat(Fat* fat, uint32_t clust, uint32_t* out_val,
 //------------------------------------------------------------------------------
 static int put_fat2(Fat* fat, uint32_t fat_sect, uint32_t clust, uint32_t val) {
 	uint32_t* items = (uint32_t*)fat->buf;
-	uint32_t sect = fat_sect + clust / 128;
-	uint16_t idx = clust % 128;
+	uint32_t  sect = fat_sect + clust / 128;
+	uint16_t  idx = clust % 128;
 
 	int err = update_buf(fat, sect);
 	if(err)
@@ -327,7 +328,7 @@ static int put_fat(Fat* fat, uint32_t clust, uint32_t val) {
 
 //------------------------------------------------------------------------------
 static int remove_chain(Fat* fat, uint32_t clust) {
-	uint8_t flags;
+	uint8_t  flags;
 	uint32_t next;
 
 	fat->flags |= FAT_INFO_DIRTY;
@@ -356,11 +357,11 @@ static int remove_chain(Fat* fat, uint32_t clust) {
 
 //------------------------------------------------------------------------------
 static int stretch_chain(Fat* fat, uint32_t clust, uint32_t* out_clust) {
-	int err;
-	uint8_t flags;
+	int      err;
+	uint8_t  flags;
 	uint32_t next;
 	uint32_t prev = clust;
-	bool scan = true;
+	bool     scan = true;
 
 	fat->flags |= FAT_INFO_DIRTY;
 
@@ -470,7 +471,7 @@ static int dir_next(Dir* dir) {
 	if(dir->sect & dir->fat->clust_msk) // Still in same cluster
 		return FAT_ERR_NONE;
 
-	uint8_t flags;
+	uint8_t  flags;
 	uint32_t next;
 
 	int err = get_fat(dir->fat, dir->clust, &next, &flags);
@@ -561,7 +562,8 @@ static void put_sfn_name(uint8_t* sfn_name, const char* name, int len) {
 	for(j = i; j < 8; j++)
 		sfn_name[j] = SFN_PAD;
 
-	while(i < len && name[i++] != '.');
+	while(i < len && name[i++] != '.')
+		;
 
 	for(j = 0; j < 3 && i < len; j++, i++)
 		sfn_name[8 + j] = sfn_char(name[i]);
@@ -712,9 +714,9 @@ static bool dir_at_root(Dir* dir) {
 
 //------------------------------------------------------------------------------
 static int follow_path(Dir* dir, const char** path, Loc* loc) {
-	int err, len;
-	uint32_t dir_clust;
-	bool dir_enterable;
+	int         err, len;
+	uint32_t    dir_clust;
+	bool        dir_enterable;
 	const char* str = *path;
 
 	if(*str++ != '/')
@@ -798,11 +800,11 @@ static int dir_add(Dir* dir, const char* name, int len, uint8_t attr,
 	if(len <= 0 || len > 255)
 		return FAT_ERR_PARAM;
 
-	int err;
-	bool eod = false;
+	int      err;
+	bool     eod = false;
 	uint16_t idx = 0;
 	uint32_t sect = 0;
-	int lfns = (len + 12) / 13;
+	int      lfns = (len + 12) / 13;
 
 	dir_enter(dir, dir->sclust);
 
@@ -990,7 +992,7 @@ int fat_probe(DiskOps* ops, int partition) {
 
 int fat_mount(DiskOps* ops, int partition, Fat* fat, const char* name) {
 	uint32_t lba;
-	int err = probe(ops, partition, &lba);
+	int      err = probe(ops, partition, &lba);
 	if(err)
 		return err;
 
@@ -1096,7 +1098,7 @@ int fat_unlink(const char* path) {
 	if(dir_at_root(&dir))
 		return FAT_ERR_DENIED;
 
-	Sfn* sfn = dir_ptr(&dir);
+	Sfn*     sfn = dir_ptr(&dir);
 	uint32_t clust = sfn_cluster(sfn);
 
 	if(sfn->attr & (FAT_ATTR_RO | FAT_ATTR_SYS | FAT_ATTR_LABEL))
@@ -1248,7 +1250,7 @@ int fat_file_read(File* file, void* buf, int len, int* bytes) {
 // written.
 
 int fat_file_write(File* file, const void* buf, int len, int* bytes) {
-	int err = FAT_ERR_NONE;
+	int            err = FAT_ERR_NONE;
 	const uint8_t* src = buf;
 	*bytes = 0;
 
@@ -1293,7 +1295,7 @@ int fat_file_write(File* file, const void* buf, int len, int* bytes) {
 
 int fat_file_seek(File* file, int offset, int seek) {
 	uint32_t ssect = file->sect;
-	int64_t off64 = 0;
+	int64_t  off64 = 0;
 
 	if(!file->fat)
 		return FAT_ERR_PARAM;
@@ -1330,8 +1332,8 @@ int fat_file_seek(File* file, int offset, int seek) {
 	// Follow the cluster chain. Expand when EOF.
 	for(int i = 0; i < dst_clust - src_clust; i++) {
 		uint32_t next;
-		uint8_t flags;
-		int err = get_fat(file->fat, file->clust, &next, &flags);
+		uint8_t  flags;
+		int      err = get_fat(file->fat, file->clust, &next, &flags);
 		if(err)
 			return err;
 

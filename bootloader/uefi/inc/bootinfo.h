@@ -1,36 +1,36 @@
 #ifndef BOOTINFO_H
 #define BOOTINFO_H
 
-#define KERNEL_VBASE 0xFFFFFFFF80000000ULL
+#define KERNEL_VBASE    0xFFFFFFFF80000000ULL
 #define KERNEL_FB_VBASE 0xFFFFFFFF60000000ULL
-#define KSTACK_VBASE 0xFFFFFFFFF0000000ULL
-#define BOOTINFO_VBASE 0xFFFFFFFFF8000000ULL
-#define PMMBMP_VBASE 0xFFFFFFFFF8100000ULL
-#define MMAP_VBASE 0xFFFFFFFFF9000000ULL
+#define KSTACK_VBASE    0xFFFFFFFFF0000000ULL
+#define BOOTINFO_VBASE  0xFFFFFFFFF8000000ULL
+#define PMMBMP_VBASE    0xFFFFFFFFF8100000ULL
+#define MMAP_VBASE      0xFFFFFFFFF9000000ULL
 #define KERNEL_MAX_PHYS 0x80000000ULL
 #define KERNEL_STACK_PG 32
 
 /* --- page table ehtry --- */
-#define PTE_P (1ULL << 0)
-#define PTE_WR (1ULL << 1)
-#define PTE_US (1ULL << 2)
-#define PTE_PCD (1ULL << 4)
-#define PTE_PS (1ULL << 7)
-#define PTE_NX (1ULL << 63)
-#define PTE_ADDR 0x000FFFFFFFFFF000ULL
+#define PTE_P           (1ULL << 0)
+#define PTE_WR          (1ULL << 1)
+#define PTE_US          (1ULL << 2)
+#define PTE_PCD         (1ULL << 4)
+#define PTE_PS          (1ULL << 7)
+#define PTE_NX          (1ULL << 63)
+#define PTE_ADDR        0x000FFFFFFFFFF000ULL
 
-#define MM_UNUSED (PTE_P | PTE_WR | PTE_NX)
-#define MM_CODE (PTE_P | PTE_WR)
-#define MM_DATA (PTE_P | PTE_WR | PTE_NX)
-#define MM_DEV (PTE_P | PTE_WR | PTE_NX | PTE_PCD)
-#define MM_UCODE (PTE_P | PTE_WR | PTE_US)
-#define MM_UDATA (PTE_P | PTE_WR | PTE_NX | PTE_US)
+#define MM_UNUSED       (PTE_P | PTE_WR | PTE_NX)
+#define MM_CODE         (PTE_P | PTE_WR)
+#define MM_DATA         (PTE_P | PTE_WR | PTE_NX)
+#define MM_DEV          (PTE_P | PTE_WR | PTE_NX | PTE_PCD)
+#define MM_UCODE        (PTE_P | PTE_WR | PTE_US)
+#define MM_UDATA        (PTE_P | PTE_WR | PTE_NX | PTE_US)
 
 #define KROUND_UP(x, a) (((x) + ((a) - 1)) & ~((a) - 1))
 
 typedef struct {
-	unsigned int type;
-	unsigned int pad;
+	unsigned int       type;
+	unsigned int       pad;
 	unsigned long long phys_start;
 	unsigned long long virt_start;
 	unsigned long long num_pages;

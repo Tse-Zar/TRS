@@ -19,7 +19,7 @@ void* memset(void* dst, int val, size_t len) {
 
 // safety slow (rewritte soon)
 void* memcpy(void* dst, const void* src, size_t len) {
-	unsigned char* d = (unsigned char*)dst;
+	unsigned char*       d = (unsigned char*)dst;
 	const unsigned char* s = (const unsigned char*)src;
 
 	while(len > 0 && ((uintptr_t)d & 3) != 0) {
