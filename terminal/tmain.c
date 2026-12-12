@@ -7,10 +7,6 @@
 
 static char current[100] = "space/user";
 
-static char* cat[7] = {"        ,-\"\"\"\"\"\"-.", "     /\\j__/\\  (  \\`--.",
-                       "trs  \\`@_@'/  _)  >--.`.", "    _{.:Y:_}_{",
-                       "  {   _,'    ) ) { _ }`-^{      _} ```     (_/"};
-
 static int build_app_path(char* out, unsigned int cap, const char* cwd,
                           const char* name) {
 	if(!out || cap < 8 || !name || !*name)

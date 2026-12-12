@@ -3,13 +3,15 @@
 #include <dirent.h>
 #include <stdio.h>
 
-#define COMANDS_COUNT 5
+#define COMANDS_COUNT 7
 
 const char comand_name[COMANDS_COUNT][16] = {"help", "view", "pwd", "clr",
-                                             "wh"};
+                                             "wh", "cd", "revive"};
 const char comand_disc[COMANDS_COUNT][256] = {
     "show this text\n", "show represent\n", "print work directory\n",
-    "clear console\n", "what`s here - info abot current directory\n"};
+    "clear console\n", "what`s here - info about current directory\n", "change directory\n",
+    "revive dumped process from 'dump/'"};
+
 int view(void) {
 	cli_clear();
 	const char statue[24][24] = {
@@ -66,7 +68,3 @@ int help(void) {
 	}
 	return 0;
 }
-
-// int start(const char *name) {
-//     create_process(name, USER_MODE);
-// }
