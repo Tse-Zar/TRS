@@ -200,13 +200,13 @@ static void command_parser(char* com) {
 		printf("   {_}`-^{_} ```     (_/");
 
 		set_color(_Yantar, _TermBG);
-	} else if(strcmp(argv[0], "restrict") == 0) {
+	} else if(strcmp(argv[0], "revive") == 0) {
 		if(argc < 2) {
-			printf("\nt3rm: need\n\t- restrict {appname}");
+			printf("\nt3rm: need\n\t- revive {appname}");
 			return;
 		}
 
-		int rc = restrict_it(argv[1]);
+		int rc = revive_it(argv[1]);
 		if(rc != 0)
 			printf("\nt3rm: cannot restrict app");
 

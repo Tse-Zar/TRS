@@ -34,6 +34,11 @@ void dsp_flip(void) {
 	memcpy((void*)fb.base, (void*)back.base, bytes);
 }
 
+void dsp_reset_cursor(void) {
+	dsp_x = 0;
+	dsp_y = 0;
+}
+
 static void check_scroll_or_new_line(void) {
 	if(dsp_x + font->width > back.width) {
 		dsp_y += font->height;

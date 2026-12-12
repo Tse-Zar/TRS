@@ -14,7 +14,8 @@
 #define SYS_GET_TICKS  11
 #define SYS_TRY_READ   12
 #define SYS_DUMP       13
-#define SYS_RESTRICT   14
+#define SYS_REVIVE     14
+#define SYS_RESET_CRSR 15
 
 unsigned int syscall1(int call, void* one);
 unsigned int syscall2(int call, void* one, void* two);

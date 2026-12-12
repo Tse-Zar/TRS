@@ -24,4 +24,10 @@ unsigned long long time(void* n) {
 	return 234;
 	//  return syscall1(SYS_GET_TIME, 0);
 }
-char getchar_raw(void) { return (char)syscall1(SYS_TRY_READ, 0); }
+char getchar_raw(void) {
+	return (char)syscall1(SYS_TRY_READ, 0);
+}
+
+void reset_crsr(void) {
+	syscall1(SYS_RESET_CRSR, 0);
+}

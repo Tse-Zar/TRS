@@ -19,7 +19,7 @@ typedef struct {
 	unsigned int mem_pages;
 	unsigned int entry_off;
 	char         name[PRO_NAME_MAX];
-} __attribute__((packed)) pro_hdt_t;
+} __attribute__((packed)) pro_hdr_t;
 
 typedef struct {
 	int                used;

@@ -41,7 +41,7 @@ void syscall_handler(_regs_t* reg) {
 			stream_t*          kbd = kbd_get_stream();
 			unsigned long long i = 0;
 
-			while(i < len) {
+			while(i < len - 1) {
 				char ch;
 				stream_read(kbd, &ch, 1);
 				if(ch == '\n') {
@@ -64,7 +64,7 @@ void syscall_handler(_regs_t* reg) {
 				dsp_print(echo);
 			}
 
-			buf[i] = '\0';
+			buf[len] = '\0';
 			reg->rax = i;
 			break;
 		}
@@ -144,9 +144,14 @@ void syscall_handler(_regs_t* reg) {
 			reg->rax = (unsigned long long)(long long)dump_current(reg);
 			break;
 		}
-		case SYS_RESTRICT: {
+		case SYS_REVIVE: {
+			dsp_clear();
 			const char* name = (const char*)reg->rdx;
-			reg->rax = (unsigned long long)(long long)restrict_dump(name);
+			reg->rax = (unsigned long long)(long long)revive_dump(name);
+			break;
+		}
+		case SYS_RESET_CRSR: {
+			dsp_reset_cursor();
 			break;
 		}
 		default:

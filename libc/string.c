@@ -117,13 +117,16 @@ int strncmp(const char* a, const char* b, size_t len) {
 	if(len == 0)
 		return 0;
 
-	while(len-- && (*a != '\0' && *b != '\0')) {
+	while(*a != '\0' && *b != '\0') {
+		if(!--len) {
+			return 0;
+		}
+
 		if(*a != *b)
 			break;
 		a++;
 		b++;
 	}
-
 	return *(unsigned const char*)a - *(unsigned const char*)b;
 }
 

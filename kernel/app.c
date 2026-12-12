@@ -23,6 +23,8 @@ const char* get_filename(const char* path) {
 }
 
 int start_proc(const char* path) {
+	if((unsigned long long)(current + 1) > sizeof(procs) / sizeof(procs[0]))
+		return 0;
 	File file;
 	int  bytes = 0;
 
@@ -52,7 +54,9 @@ int start_proc(const char* path) {
 	unsigned long long app_stack = (unsigned long long)alloc_pages(
 	    (unsigned long long)APP_STACK_SIZE / (unsigned long long)PAGE_SIZE);
 	if(!app_stack) {
-		free_page((void*)loaded_addr);
+		for(unsigned long long p = 0; p < APP_STACK_SIZE / PAGE_SIZE; ++p) {
+			free_page((void*)(loaded_addr + p * PAGE_SIZE));
+		}
 		fat_file_close(&file);
 		return -4;
 	}
@@ -104,6 +108,9 @@ int start_proc(const char* path) {
 }
 
 proc_t* proc_current(void) {
+	if(current < 0)
+		return NULL;
+
 	return &procs[current];
 }
 

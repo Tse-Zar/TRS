@@ -64,7 +64,7 @@ int gpt_find_partition(unsigned int disk_id, const unsigned char* type_guid,
 		}
 
 		const gpt_entry_t* entry =
-		    (const gpt_entry_t*)(sec + (i % parts_per_sector) * h->parts_count);
+		    (const gpt_entry_t*)(sec + (i % parts_per_sector) * h->parts_size);
 
 		unsigned char empty = 1;
 		for(unsigned b = 0; b < 16; ++b) {

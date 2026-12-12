@@ -455,7 +455,7 @@ static void render(int day, int hour, Stats st, uint64_t seed, bool dead) {
 	print_num((unsigned)st.wolf, 4);
 	printf("\n");
 
-	set_color(_Sky, BG);
+	set_color(_Yantar, BG);
 	if(dead)
 		printf("All animals dead.");
 	else {
@@ -480,18 +480,21 @@ int main(void) {
 	}
 
 	set_color(_Yantar, BG);
+
 	cli_clear();
-	printf(border);
 	printf("\n");
 
 	int day = 1, hour = DAY_FROM;
 	while(true) {
+		reset_crsr();
+		printf(border);
+
 		Stats st = stats();
 		bool  dead = st.sheep == 0 && st.wolf == 0;
 		render(day, hour, st, seed, dead);
 		if(dead) {
 			for(int i = 0; i < 100; i++) {
-				delay_ms(30);
+				delay_ms(5);
 				if(getchar_raw())
 					break;
 			}

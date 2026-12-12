@@ -63,7 +63,7 @@ int dump_current(_regs_t* reg) {
 	h.stack_base = proc->stack_base;
 	h.frame_off = sizeof(dump_t);
 	h.frame_size = sizeof(_regs_t);
-    h.rsp_at_dump = (unsigned long long)&reg->rsp;
+	h.rsp_at_dump = (unsigned long long)&reg->rsp;
 	h.rip = reg->rip;
 	h.rflags = reg->rflags;
 	h.cs = reg->cs;
@@ -92,7 +92,7 @@ int dump_current(_regs_t* reg) {
 	return fat_file_close(&f);
 }
 
-int restrict_dump(const char* name) {
+int revive_dump(const char* name) {
 	if(!name || !*name)
 		return -1;
 
@@ -128,6 +128,8 @@ int restrict_dump(const char* name) {
 		for(unsigned long long p = 0; p < h.img_pages; ++p) {
 			free_page((void*)(addr + p * PAGE_SIZE));
 		}
+
+		return -3;
 	}
 
 	for(unsigned long long p = 0; p < h.file_pages; ++p) {

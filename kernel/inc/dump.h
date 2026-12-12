@@ -21,6 +21,6 @@ typedef struct {
 } dump_t;
 
 int dump_current(_regs_t* reg);
-int restrict_dump(const char* name);
+int revive_dump(const char* name);
 
 #endif // DUMP_H
