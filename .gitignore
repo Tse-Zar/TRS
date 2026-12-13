@@ -7,3 +7,6 @@ compile_commands.json
 *build/
 *.log
 .pre-commit-config.yaml
+*.py
+mascot_src.png
+*.vdi

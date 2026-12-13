@@ -2,10 +2,10 @@ name: Build TRS
 
 on:
   push:
-    branches: [ monolitic ]
+    branches: [ monolitic, master, new-history ]
     tags: [ 'v*' ]
   pull_request:
-    branches: [ monolitic ]
+    branches: [  monolitic, master, new-history ]
   workflow_dispatch:
 permissions:
   contents: write

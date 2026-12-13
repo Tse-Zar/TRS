@@ -64,7 +64,7 @@ void syscall_handler(_regs_t* reg) {
 				dsp_print(echo);
 			}
 
-			buf[len] = '\0';
+			buf[i] = '\0';
 			reg->rax = i;
 			break;
 		}

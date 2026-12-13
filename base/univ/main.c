@@ -2,8 +2,8 @@
     ======================================
     = TSEZAR TSEZAR TSEZAR TSEZAR TSEZAR =
     ======================================
-    = UNIV :: predator-prey-grass ------- =
-    =  wolf / sheep / grass ecosystem   =
+    = UNIV :: predator-prey-grass ------ =
+    =  wolf / sheep / grass ecosystem    =
     ======================================
 */
 
@@ -14,15 +14,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { W = 60,
-       H = 18,
-       N = W * H };
-enum { DAY_FROM = 6,
-       DAY_TO = 20 };
+/* --- world rules --- */
+#define W        60
+#define H        18
+#define N        (W * H)
+#define DAY_FROM 6
+#define DAY_TO   20
 
 enum {
 	GRASS_REGROW = 16,
-	GRASS_CAP_PCT = 70,
+	GRASS_CAP_PCT = (W - 2) * (H - 2),
 	GRASS_INIT_PCT = 40,
 	SHEEP_INIT = 30,
 	WOLF_INIT = 10,
@@ -40,11 +41,8 @@ enum {
 #define GRASS_SPREAD_NIGHT_PCT 5
 
 #define TICK_MS                60
-#define BG                     _DarkerCrust
+#define BG                     _TermBG
 #define _Dirt                  0x635147
-#ifndef FIXED_SEED
-#define FIXED_SEED 0
-#endif
 
 typedef enum { EMPTY,
                GRASS,
@@ -330,6 +328,7 @@ static void step(int hour) {
 typedef struct {
 	int grass, dirt, sheep, wolf;
 } Stats;
+
 static Stats stats(void) {
 	Stats s = {0, 0, 0, 0};
 	for(int i = 0; i < N; i++) {
@@ -468,12 +467,9 @@ static void render(int day, int hour, Stats st, uint64_t seed, bool dead) {
 int main(void) {
 
 	uint64_t seed;
-	if(FIXED_SEED)
-		seed = (uint64_t)FIXED_SEED;
-	else {
-		uint64_t t = get_ticks();
-		seed = t ^ (uintptr_t)&t;
-	}
+	uint64_t t = get_ticks();
+	seed = t ^ (uintptr_t)&t;
+
 	rng_seed(seed);
 	init_world();
 	while(getchar_raw()) {
@@ -494,7 +490,7 @@ int main(void) {
 		render(day, hour, st, seed, dead);
 		if(dead) {
 			for(int i = 0; i < 100; i++) {
-				delay_ms(5);
+				delay_ms(3);
 				if(getchar_raw())
 					break;
 			}
