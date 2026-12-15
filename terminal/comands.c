@@ -23,7 +23,7 @@ int view(void) {
 	    "   |  \\ \\ |", "    \\  )\\ |", "   __)/ / \\", "--\"--(_.Ooo'----"};
 	for(int i = 0; i < 24; ++i) {
 		set_crsr(55, 0);
-		set_color(_Red, _TermBG);
+		set_color(_GasPlasma, _TermBG);
 		printf(statue[i]);
 		printf("\n");
 	}
@@ -43,7 +43,7 @@ int wh(const char* current) {
 	DirInfo info;
 	while(readdir(&dir, &info) == 0) {
 		if(info.attr & ATTR_DIR)
-			set_color(_Blue, _TermBG);
+			set_color(_Sky, _TermBG);
 		else
 			set_color(_Peach, _TermBG);
 
@@ -51,7 +51,7 @@ int wh(const char* current) {
 		printf(info.name);
 	}
 
-	set_color(_Yantar, _TermBG);
+	set_color(_Amber, _TermBG);
 	closedir(&dir);
 	return 0;
 }

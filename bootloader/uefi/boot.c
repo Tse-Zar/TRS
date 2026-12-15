@@ -3,18 +3,19 @@
     = TSEZAR TSEZAR TSEZAR TSEZAR TSEZAR =
     = ---------------------------------- =
     = UEFI Bootloader for TRS ---------- =
-    = 4K page bitmap with TRS class ---- =
+    = 4K page bitmap with mem class ---- =
     = ----------- (unused/code/data/dev) =
     ======================================
 */
 
+#include <stddef.h>
 #include <bootinfo.h>
 #include <efi.h>
 #include <efilib.h>
-#include <stddef.h>
 
-// maybe not work?
+#ifndef EfiPersistentMemory
 #define EfiPersistentMemory 14
+#endif // EfiPersistentMemory
 
 #define EFER_MSR            0xC0000080ULL
 #define EFER_NXE            (1ULL << 11)

@@ -62,36 +62,6 @@ static int      grassland;
 static uint32_t tick;
 static char     border[W + 3];
 
-static uint64_t rng;
-static uint64_t splitmix64(uint64_t* s) {
-	uint64_t z = (*s += 0x9E3779B97F4A7C15ULL);
-	z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
-	z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
-	return z ^ (z >> 31);
-}
-static uint64_t rnd(void) {
-	uint64_t x = rng;
-	x ^= x >> 12;
-	x ^= x << 25;
-	x ^= x >> 27;
-	rng = x;
-	return x * 2685821657736338717ULL;
-}
-static unsigned rb(unsigned n) {
-	uint64_t t = (0ULL - n) % n, r;
-	do {
-		r = rnd();
-	} while(r < t);
-	return (unsigned)(r % n);
-}
-static void rng_seed(uint64_t s) {
-	rng = splitmix64(&s);
-	if(!rng)
-		rng = 1;
-	for(int i = 0; i < 8; i++)
-		rnd();
-}
-
 static int neighbors(int i, int out[8]) {
 	int x = i % W, y = i / W, n = 0;
 	for(int dy = -1; dy <= 1; dy++)
@@ -119,7 +89,7 @@ static void init_world(void) {
 	for(int i = 0; i < N; i++)
 		idx[i] = i;
 	for(int i = N - 1; i > 0; i--) {
-		int j = (int)rb((unsigned)i + 1);
+		int j = (int)pcg32_boundedrand((unsigned)i + 1);
 		int t = idx[i];
 		idx[i] = idx[j];
 		idx[j] = t;
@@ -155,7 +125,7 @@ static void step(int hour) {
 	tick++;
 	bool daytime = hour >= DAY_FROM && hour < DAY_TO;
 	int  q = daytime ? GRASS_SPREAD_DAY_PCT : GRASS_SPREAD_NIGHT_PCT;
-	int  gmax = N * GRASS_CAP_PCT / 100;
+	int  gmax = N;
 
 	for(int i = 0; i < N; i++) {
 		if(grid[i].type == DIRT) {
@@ -165,10 +135,10 @@ static void step(int hour) {
 				grid[i].stamp = tick;
 			}
 		} else if(grid[i].type == GRASS && grid[i].stamp != tick &&
-		          grassland < gmax && rb(100) < (unsigned)q) {
+		          grassland < gmax && pcg32_boundedrand(100) < (unsigned)q) {
 			int nb[8];
 			int nnb = neighbors(i, nb);
-			int j = nb[rb((unsigned)nnb)];
+			int j = nb[pcg32_boundedrand((unsigned)nnb)];
 			if(grid[j].type == EMPTY) {
 				grid[j].type = GRASS;
 				grid[j].root = 1;
@@ -178,7 +148,7 @@ static void step(int hour) {
 		}
 	}
 	{
-		int i = (int)rb(N);
+		int i = (int)pcg32_boundedrand(N);
 		if(grid[i].type == EMPTY && grassland < gmax) {
 			grid[i].type = GRASS;
 			grid[i].root = 1;
@@ -192,7 +162,7 @@ static void step(int hour) {
 		if(grid[i].type == SHEEP || grid[i].type == WOLF)
 			list[n++] = i;
 	for(int i = n - 1; i > 0; i--) {
-		int j = (int)rb((unsigned)i + 1);
+		int j = (int)pcg32_boundedrand((unsigned)i + 1);
 		int t = list[i];
 		list[i] = list[j];
 		list[j] = t;
@@ -230,7 +200,7 @@ static void step(int hour) {
 						cnt = 1;
 					} else if(score == best) {
 						cnt++;
-						if(rb((unsigned)cnt) == 0)
+						if(pcg32_boundedrand((unsigned)cnt) == 0)
 							dest = j;
 					}
 				}
@@ -241,11 +211,11 @@ static void step(int hour) {
 					uint8_t t = grid[j].type;
 					if(t == GRASS) {
 						ng++;
-						if(rb((unsigned)ng) == 0)
+						if(pcg32_boundedrand((unsigned)ng) == 0)
 							gr = j;
 					} else if(t == EMPTY) {
 						ne++;
-						if(rb((unsigned)ne) == 0)
+						if(pcg32_boundedrand((unsigned)ne) == 0)
 							em = j;
 					}
 				}
@@ -262,13 +232,13 @@ static void step(int hour) {
 				uint8_t t = grid[j].type;
 				if(t == SHEEP && !c->satiety) {
 					np++;
-					if(rb((unsigned)np) == 0)
+					if(pcg32_boundedrand((unsigned)np) == 0)
 						pr = j;
 				} else if(t == WOLF)
 					crowd++;
 				else if(t == EMPTY || t == GRASS) {
 					ne++;
-					if(rb((unsigned)ne) == 0)
+					if(pcg32_boundedrand((unsigned)ne) == 0)
 						em = j;
 				}
 			}
@@ -396,11 +366,11 @@ static void put_cell(uint8_t t) {
 			ch = ',';
 			break;
 		case SHEEP:
-			fg = _PureWhite;
+			fg = _PhosphorP1;
 			ch = 'O';
 			break;
 		case WOLF:
-			fg = _Red;
+			fg = _GasPlasma;
 			ch = 'W';
 			break;
 		default:
@@ -419,21 +389,21 @@ static void render(int day, int hour, Stats st, uint64_t seed, bool dead) {
 	set_crsr(1, 1);
 	printf("\r");
 	for(int y = 0; y < H; y++) {
-		set_color(_Yantar, BG);
-		last_fg = _Yantar;
+		set_color(_Amber, BG);
+		last_fg = _Amber;
 		printf("|");
 		for(int x = 0; x < W; x++)
 			put_cell(grid[y * W + x].type);
-		set_color(_Yantar, BG);
-		last_fg = _Yantar;
+		set_color(_Amber, BG);
+		last_fg = _Amber;
 		printf("|\n");
 	}
-	set_color(_Yantar, BG);
+	set_color(_Amber, BG);
 	printf(border);
 	printf("\n");
 
 	bool daytime = hour >= DAY_FROM && hour < DAY_TO;
-	set_color(_Yellow, BG);
+	set_color(_Sand, BG);
 	printf("Day ");
 	print_num((unsigned)day, 4);
 	printf("  ");
@@ -445,16 +415,16 @@ static void render(int day, int hour, Stats st, uint64_t seed, bool dead) {
 	printf("grass ");
 	print_num((unsigned)st.grass, 4);
 	printf("  ");
-	set_color(_PureWhite, BG);
+	set_color(_PhosphorP1, BG);
 	printf("sheep ");
 	print_num((unsigned)st.sheep, 4);
 	printf("  ");
-	set_color(_Red, BG);
+	set_color(_GasPlasma, BG);
 	printf("wolves ");
 	print_num((unsigned)st.wolf, 4);
 	printf("\n");
 
-	set_color(_Yantar, BG);
+	set_color(_Amber, BG);
 	if(dead)
 		printf("All animals dead.");
 	else {
@@ -465,17 +435,17 @@ static void render(int day, int hour, Stats st, uint64_t seed, bool dead) {
 }
 
 int main(void) {
-
 	uint64_t seed;
 	uint64_t t = get_ticks();
 	seed = t ^ (uintptr_t)&t;
 
-	rng_seed(seed);
+	pcg32_srandom(seed, 0xBF58476D1CE4E5B9ULL);
 	init_world();
 	while(getchar_raw()) {
-	}
+        ; // void instruction
+    }
 
-	set_color(_Yantar, BG);
+	set_color(_Amber, BG);
 
 	cli_clear();
 	printf("\n");
@@ -490,7 +460,7 @@ int main(void) {
 		render(day, hour, st, seed, dead);
 		if(dead) {
 			for(int i = 0; i < 100; i++) {
-				delay_ms(3);
+				delay_ms(1);
 				if(getchar_raw())
 					break;
 			}
@@ -502,10 +472,10 @@ int main(void) {
 			day++;
 		}
 		for(int i = 0; i < TICK_MS / 30; i++) {
-			delay_ms(30);
+			delay_ms(3);
 			char c = getchar_raw();
 			if(c == 'c') {
-				set_color(_Yantar, _TermBG);
+				set_color(_Amber, _TermBG);
 				cli_clear();
 				return 0;
 			}
@@ -514,7 +484,7 @@ int main(void) {
 			}
 		}
 	}
-	set_color(_Yantar, _TermBG);
+	set_color(_Amber, _TermBG);
 	cli_clear();
 	return 0;
 }

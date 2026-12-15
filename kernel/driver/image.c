@@ -19,7 +19,7 @@ typedef struct {
 
 static long            dsp_y = 0, dsp_x = 0;
 static psf_header*     font;
-static unsigned int    bg = _Crust, fg = _PureWhite;
+static unsigned int    bg = _TermBG, fg = _Amber;
 static framebuf_info_t fb;
 static framebuf_info_t back;
 

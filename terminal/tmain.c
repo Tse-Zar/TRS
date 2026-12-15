@@ -115,10 +115,10 @@ static void command_parser(char* com) {
 			return;
 		}
 
-		set_color(_Sapphire, _TermBG);
+		set_color(_Moss, _TermBG);
 		printf("\n\t");
 		printf(current);
-		set_color(_Yantar, _TermBG);
+		set_color(_Amber, _TermBG);
 	} else if(strcmp(argv[0], "wh") == 0) {
 		char path[128] = "/dsk/";
 		if(argc > 1) {
@@ -185,9 +185,9 @@ static void command_parser(char* com) {
 			printf("\nt3rm: cannot start app. code: 0xs00n");
 		}
 
-		set_color(_Yantar, _TermBG);
+		set_color(_Amber, _TermBG);
 	} else if(strcmp(argv[0], "catmatros") == 0) {
-		set_color(_Red, _TermBG);
+		set_color(_Copper, _TermBG);
 
 		printf("\n        ,-\"\"\"\"\"\"-.\n");
 		printf("     /\\j__/\\  (  \\`--.\n");
@@ -195,7 +195,7 @@ static void command_parser(char* com) {
 		printf("    _{.:Y:_}_{{_,'    ) )\n");
 		printf("   {_}`-^{_} ```     (_/");
 
-		set_color(_Yantar, _TermBG);
+		set_color(_Amber, _TermBG);
 	} else if(strcmp(argv[0], "revive") == 0) {
 		if(argc < 2) {
 			printf("\nt3rm: need\n\t- revive {appname}");
@@ -206,7 +206,7 @@ static void command_parser(char* com) {
 		if(rc != 0)
 			printf("\nt3rm: cannot restrict app");
 
-		set_color(_Yantar, _TermBG);
+		set_color(_Amber, _TermBG);
 	} else {
 		printf("\nt3rm: unknown command");
 	}

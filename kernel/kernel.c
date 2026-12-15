@@ -29,7 +29,7 @@
 boot_info_t _boot;
 
 #define YES                        \
-	dsp_set_color(_Peach, _Crust); \
+	dsp_set_color(_Peach, _TermBG); \
 	dsp_print("[+]\n");
 
 static const char* statue[24] = {
@@ -41,16 +41,17 @@ static const char* statue[24] = {
     "   |  \\ \\ |", "    \\  )\\ |", "   __)/ / \\", "--\"--(_.Ooo'----"};
 
 #define PRINT_STATUE             \
-	dsp_set_color(_Red, _Crust); \
+	dsp_set_color(_GasPlasma, _TermBG); \
 	if(i < 24)                   \
 		dsp_print(statue[i++]);  \
 	dsp_set_cursor(30, 0);       \
-	dsp_set_color(_Sapphire, _Crust);
+	dsp_set_color(_Olive, _TermBG);
 
 #define DBG_PORT 0x3F8
 static void dbg(char c) {
 	__asm__ volatile("outb %0, %1" ::"a"(c), "d"((unsigned short)DBG_PORT));
 }
+
 void kmain(boot_info_t* bi) {
 	dbg('K');
 	memcpy(&_boot, bi, sizeof(boot_info_t));
@@ -65,7 +66,7 @@ void kmain(boot_info_t* bi) {
 	int i = 0;
 	dsp_init(_boot.fb);
 	PRINT_STATUE
-	dsp_set_color(_Sapphire, _Crust);
+	dsp_set_color(_Olive, _TermBG);
 	dsp_print("Display initialized. ");
 	YES
 
@@ -104,15 +105,15 @@ void kmain(boot_info_t* bi) {
 
 	    PRINT_STATUE dsp_print("\n");
 	PRINT_STATUE
-	dsp_set_color(_Lavender, _Crust);
+	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("System info:\n");
 	PRINT_STATUE
-	dsp_set_color(_Lavender, _Crust);
+	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("----");
 	int ferr = fat32_init(0);
 	dsp_print("\n");
 	PRINT_STATUE
-	dsp_set_color(_Lavender, _Crust);
+	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("FAT32 init: ");
 	dsp_print(ferr ? fat_get_error(ferr) : "");
 	YES
@@ -121,7 +122,7 @@ void kmain(boot_info_t* bi) {
 		DirInfo info;
 		if(fat_stat("/dsk/space/sys/kern/kernel.bin", &info) == FAT_ERR_NONE) {
 			PRINT_STATUE
-			dsp_set_color(_Lavender, _Crust);
+			dsp_set_color(_PhosphorP1, _TermBG);
 			dsp_print("kernel.bin size: ");
 			dsp_print_dec((int)info.size);
 			dsp_print("\n");
@@ -132,34 +133,31 @@ void kmain(boot_info_t* bi) {
 	}
 	dsp_print("\n");
 	PRINT_STATUE
-	dsp_set_color(_Lavender, _Crust);
+	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("usable pages: ");
 	dsp_print_dec(pmm_usable_pages());
 	dsp_print("\n");
 	PRINT_STATUE
-	dsp_set_color(_Lavender, _Crust);
+	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("used pages: ");
 	dsp_print_dec(pmm_used_pages());
 
 	dsp_print("\n");
 	PRINT_STATUE
-	dsp_set_color(_Lavender, _Crust);
+	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("\n");
 	PRINT_STATUE
-	dsp_set_color(_Lavender, _Crust);
+	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("TRS OS v" __TRS_VERSION "\n");
 	PRINT_STATUE
-	dsp_set_color(_Lavender, _Crust);
+	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("==============\n\n");
 
-	dsp_set_color(_Yantar, _Crust);
+	dsp_set_color(_Amber, _TermBG);
 	dsp_print("> [SYSTEM] ready.\n\n");
 
 	__asm__ volatile("sti");
-
-	dsp_set_color(_Red, _Crust);
-
-	dsp_set_color(_Yantar, _Crust);
+	dsp_set_color(_Amber, _TermBG);
 	dsp_print("START TERMINAL..\n");
 	dsp_print("Press any key for work!");
 
@@ -171,7 +169,7 @@ void kmain(boot_info_t* bi) {
 		__asm__ volatile("pause");
 	}
 
-	dsp_set_color(_Yantar, _TermBG);
+	dsp_set_color(_Amber, _TermBG);
 	dsp_clear();
 
 	start_proc("/dsk/space/sys/term.pro");
