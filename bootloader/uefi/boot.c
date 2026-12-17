@@ -17,15 +17,15 @@
 #define EfiPersistentMemory 14
 #endif // EfiPersistentMemory
 
-#define EFER_MSR            0xC0000080ULL
-#define EFER_NXE            (1ULL << 11)
-#define PG                  0x1000ULL
+#define EFER_MSR       0xC0000080ULL
+#define EFER_NXE       (1ULL << 11)
+#define PG             0x1000ULL
 
-#define KERNEL_PATH         L"\\space\\sys\\kern\\kernel.bin"
-#define KERN_BSS_SLACK      256
-#define LOW_TOP             0x100000000ULL
-#define MAP_SLACK           0x8000
-#define MMIO_SLACK          0x10000000ULL
+#define KERNEL_PATH    L"\\space\\sys\\kern\\kernel.bin"
+#define KERN_BSS_SLACK 256
+#define LOW_TOP        0x100000000ULL
+#define MAP_SLACK      0x8000
+#define MMIO_SLACK     0x10000000ULL
 
 typedef struct {
 	unsigned long long e[512];

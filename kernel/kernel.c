@@ -28,9 +28,16 @@
 
 boot_info_t _boot;
 
-#define YES                        \
-	dsp_set_color(_Peach, _TermBG); \
-	dsp_print("[+]\n");
+#define YES                               \
+	dsp_set_color(_OliveBright, _TermBG); \
+	dsp_set_cursor(44, 0); \
+    dsp_print("[+]\n");
+
+#define NO                                \
+	dsp_set_color(_GasPlasma, _TermBG); \
+	dsp_set_cursor(44, 0);                \
+	dsp_print("[-]\n"); \
+    kpanic("No FAT32", __FILE__, __LINE__);
 
 static const char* statue[24] = {
     "    %%%", "   =====", "  &%&%%%&", "  %& < <% ",
@@ -40,12 +47,12 @@ static const char* statue[24] = {
     "  \\ /  _  | ", "   \\  |  '|", "   | . \\  |", "   |(     | ",
     "   |  \\ \\ |", "    \\  )\\ |", "   __)/ / \\", "--\"--(_.Ooo'----"};
 
-#define PRINT_STATUE             \
-	dsp_set_color(_GasPlasma, _TermBG); \
-	if(i < 24)                   \
-		dsp_print(statue[i++]);  \
-	dsp_set_cursor(30, 0);       \
-	dsp_set_color(_Olive, _TermBG);
+#define PRINT_STATUE                    \
+	dsp_set_color(_Green, _TermBG); \
+	if(i < 24)                          \
+		dsp_print(statue[i++]);         \
+	dsp_set_cursor(20, 0);              \
+	dsp_set_color(_PhosphorP1, _TermBG);
 
 #define DBG_PORT 0x3F8
 static void dbg(char c) {
@@ -63,10 +70,11 @@ void kmain(boot_info_t* bi) {
 	pmm_init(&_boot);
 	vmm_init();
 
+	__asm__ volatile("sti");
 	int i = 0;
 	dsp_init(_boot.fb);
 	PRINT_STATUE
-	dsp_set_color(_Olive, _TermBG);
+	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("Display initialized. ");
 	YES
 
@@ -76,7 +84,7 @@ void kmain(boot_info_t* bi) {
 	    PRINT_STATUE dsp_print("IDT initialized. ");
 	YES
 
-	    PRINT_STATUE dsp_print("PIC remaped. ");
+	    PRINT_STATUE dsp_print("PIC remapped. ");
 	YES
 
 	    PRINT_STATUE dsp_print("Memory initialized. ");
@@ -84,41 +92,47 @@ void kmain(boot_info_t* bi) {
 
 	timer_init();
 	PRINT_STATUE
-	dsp_print("Timer initialized");
+	dsp_print("Timer initialized. ");
 	YES
 
 	    PRINT_STATUE
 	    kb_init();
-	dsp_print("Keyboard intialized. ");
+	dsp_print("Keyboard initialized. ");
 	YES
 
 	    PRINT_STATUE int dsk_count = disk_init();
 	dsp_print("Disk initialized. ");
-	YES PRINT_STATUE dsp_print("Disks count: ");
-	dsp_print_dec(dsk_count);
-	dsp_print("\n");
+    YES
 
 	PRINT_STATUE
 	syscall_init();
 	dsp_print("Syscall initialized. ");
 	YES
-
-	    PRINT_STATUE dsp_print("\n");
 	PRINT_STATUE
 	dsp_set_color(_PhosphorP1, _TermBG);
+	int ferr = fat32_init(0);
+	dsp_print("FAT32 initialized. ");
+	if(ferr != FAT_ERR_NONE) {
+        NO
+    }
+	else  {
+        YES
+    }
+
+    PRINT_STATUE
+    dsp_print("\n");
+    PRINT_STATUE
 	dsp_print("System info:\n");
 	PRINT_STATUE
 	dsp_set_color(_PhosphorP1, _TermBG);
-	dsp_print("----");
-	int ferr = fat32_init(0);
-	dsp_print("\n");
-	PRINT_STATUE
-	dsp_set_color(_PhosphorP1, _TermBG);
-	dsp_print("FAT32 init: ");
-	dsp_print(ferr ? fat_get_error(ferr) : "");
-	YES
+	dsp_print("----\n");
 
-	    if(ferr == FAT_ERR_NONE) {
+	PRINT_STATUE
+    dsp_print("Disks count: ");
+	dsp_print_dec(dsk_count);
+    dsp_print("\n");
+
+	if(ferr == FAT_ERR_NONE) {
 		DirInfo info;
 		if(fat_stat("/dsk/space/sys/kern/kernel.bin", &info) == FAT_ERR_NONE) {
 			PRINT_STATUE
@@ -126,12 +140,11 @@ void kmain(boot_info_t* bi) {
 			dsp_print("kernel.bin size: ");
 			dsp_print_dec((int)info.size);
 			dsp_print("\n");
-			PRINT_STATUE
 		} else {
 			kpanic("NO DISK", __FILE__, __LINE__);
 		}
 	}
-	dsp_print("\n");
+
 	PRINT_STATUE
 	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("usable pages: ");
@@ -156,7 +169,6 @@ void kmain(boot_info_t* bi) {
 	dsp_set_color(_Amber, _TermBG);
 	dsp_print("> [SYSTEM] ready.\n\n");
 
-	__asm__ volatile("sti");
 	dsp_set_color(_Amber, _TermBG);
 	dsp_print("START TERMINAL..\n");
 	dsp_print("Press any key for work!");
@@ -172,9 +184,8 @@ void kmain(boot_info_t* bi) {
 	dsp_set_color(_Amber, _TermBG);
 	dsp_clear();
 
-	start_proc("/dsk/space/sys/term.pro");
+	if(start_proc("/dsk/space/sys/term.pro") != 0)
+        kpanic("No terminal.", __FILE__, __LINE__);
 
-	while(1) {
-		__asm__ volatile("sti; hlt");
-	}
+	kpanic("Kernel returned", __FILE__, __LINE__);
 }

@@ -117,9 +117,9 @@ void syscall_handler(_regs_t* reg) {
 		case SYS_DELAY: {
 			unsigned long long end = get_ticks() + (unsigned long long)reg->rdx;
 
-            while(get_ticks() < end) {
-                __asm__ volatile("sti; hlt");
-            }
+			while(get_ticks() < end) {
+				__asm__ volatile("sti; hlt");
+			}
 
 			reg->rax = 0;
 			break;

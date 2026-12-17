@@ -442,8 +442,8 @@ int main(void) {
 	pcg32_srandom(seed, 0xBF58476D1CE4E5B9ULL);
 	init_world();
 	while(getchar_raw()) {
-        ; // void instruction
-    }
+		; // void instruction
+	}
 
 	set_color(_Amber, BG);
 
