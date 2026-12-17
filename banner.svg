@@ -55,7 +55,7 @@
     <path d="M46 280 H20 V254"/>
   </g>
   <text x="40" y="45" font-size="12" letter-spacing="2" fill="#6e7681">trs://boot</text>
-  <text x="1240" y="45" text-anchor="end" font-size="12" letter-spacing="2" fill="#6e7681">v0.4.9</text>
+  <text x="1240" y="45" text-anchor="end" font-size="12" letter-spacing="2" fill="#6e7681">v0.5.1</text>
   <g filter="url(#glow)">
     <text x="640" y="152" text-anchor="middle" font-size="96" font-weight="700"
           letter-spacing="26" fill="url(#gold)">TRS<tspan dx="8" letter-spacing="0" fill="#d4af37">_<animate

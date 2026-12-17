@@ -12,28 +12,13 @@
 
 static int in_panic = 0;
 
-static void out_dec(unsigned long long v) {
-	char buf[21];
-	int  i = 20;
-
-	buf[i] = '\0';
-	if(v == 0)
-		buf[--i] = '0';
-	while(v > 0) {
-		buf[--i] = (char)('0' + (v % 10));
-		v /= 10;
-	}
-
-	dsp_print(&buf[i]);
-}
-
 static void field(const char* name, unsigned long long v) {
 	dsp_print(name);
 	dsp_print(" = ");
 	dsp_print_hex(v);
 }
 
-void panic_halt(void) {
+void __attribute__((noreturn)) panic_halt(void) {
 	while(1) {
 		__asm__ volatile("cli; hlt");
 	}
@@ -60,7 +45,7 @@ void kpanic(const char* msg, const char* file, int line) {
 	dsp_print("\n at ");
 	dsp_print(file ? file : "???");
 	dsp_print(" : ");
-	out_dec((unsigned long long)line);
+	dsp_print_dec((unsigned long long)line);
 	dsp_print("\n\nSystem halted. Reset required\n");
 
 	panic_halt();
@@ -159,7 +144,7 @@ void kassert_fail(const char* expr, const char* file, int line) {
 	dsp_print("\n at");
 	dsp_print(file ? file : "???");
 	dsp_print(" : ");
-	out_dec((unsigned long long)line);
+	dsp_print_dec((unsigned long long)line);
 	dsp_print("\n\nSystem halted. Reset required.\n");
 
 	panic_halt();
