@@ -4,11 +4,11 @@
 #include <types.h>
 
 typedef struct {
-    volatile uchar locked;
+	volatile unsigned char locked;
 } mutex;
 
-typedef  struct {
-    volatile uchar locked;
+typedef struct {
+	volatile unsigned char locked;
 } spinlock_t;
 
 void mutex_lock(mutex* m);

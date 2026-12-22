@@ -14,6 +14,7 @@ void dsp_set_color(uint col_fg, uint col_bg);
 void dsp_set_cursor(uint x, uint y);
 void dsp_clear(void);
 void dsp_flip(void);
+void dsp_reset_cursor(void);
 
 void dsp_print(const char* str);
 void dsp_putchar(char c);

@@ -15,11 +15,11 @@
 #define DISK_MAX         4
 
 typedef struct {
-    ullong sectors;
-    ushort     io_base;
-    ushort     ctrl_base;
-    uchar      drive;
-    uchar      present;
+	ullong sectors;
+	ushort io_base;
+	ushort ctrl_base;
+	uchar  drive;
+	uchar  present;
 } disk_t;
 
 int disk_init(void);

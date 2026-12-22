@@ -13,7 +13,7 @@
 #include <bootinfo.h>
 #include <types.h>
 
-#define PAGE_SIZE 4096ULL
+#define PAGE_SIZE         4096ULL
 #define MAX_PAGES_FOR_APP 4096
 
 /* --- physical memory map --- */

@@ -20,17 +20,17 @@
 #define GDT_TSS         0x28
 
 typedef struct {
-    ushort limit_low;
-    ushort base_low;
-    uchar  base_mid;
-    uchar  access;
-    uchar  flags;
-    uchar  base_high;
+	unsigned short limit_low;
+	unsigned short base_low;
+	unsigned char  base_mid;
+	unsigned char  access;
+	unsigned char  flags;
+	unsigned char  base_high;
 } __attribute__((packed)) gdt_entry;
 
 typedef struct {
-    ushort limit;
-    ullong base;
+	unsigned short     limit;
+	unsigned long long base;
 } __attribute__((packed)) gdt_ptr;
 
 void gdt_init(void);

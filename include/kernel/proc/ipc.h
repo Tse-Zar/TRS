@@ -3,5 +3,4 @@
 
 #include <thread.h>
 
-
 #endif // IPC_H

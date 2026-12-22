@@ -66,7 +66,7 @@ WARN := -Wall -Wextra -Wformat=2 -Wshadow -Wpointer-arith
 # ---------------- include dirs (auto-discover) ----------------
 INCLUDE_DIRS := $(sort $(patsubst %/,%, $(dir $(shell find include -name '*.h'))))
 
-KINC := -Iinclude -Ikernel $(patsubst %,-I%,$(filter-out include,$(INCLUDE_DIRS)))
+KINC := -Iinclude -Ikernel $(patsubst %,-I%,$(filter-out include, $(INCLUDE_DIRS)))
 TINC := -Iinclude $(patsubst %,-I%,$(filter-out include,$(INCLUDE_DIRS)))
 
 # ---------------- kernel flags ----------------
@@ -287,18 +287,18 @@ $(TERM_PRO): $(TERM_ELF)
 	$(OBJCOPY) -O binary --remove-section=.bss $< $@
 
 # --- universal app ---
-#$(ABUILD)/programs/univ/%.o: programs/univ/%.c | $(DIRS)
-#	@mkdir -p $(dir $@)
-#	$(CC) $(TCFLAGS) -c $< -o $@
+$(ABUILD)/programs/univ/%.o: programs/univ/%.c | $(DIRS)
+	@mkdir -p $(dir $@)
+	$(CC) $(TCFLAGS) -c $< -o $@
 
-#$(ABUILD)/programs/univ/%.o: programs/univ/%.asm | $(DIRS)
-#	@mkdir -p $(dir $@)
-#	$(NASM) -f elf64 $< -o $@
+$(ABUILD)/programs/univ/%.o: programs/univ/%.asm | $(DIRS)
+	@mkdir -p $(dir $@)
+	$(NASM) -f elf64 $< -o $@
 
-#$(UNIV_ELF): $(UNIV_OBJ) | $(DIRS)
-#	$(LD) $(CARLDFLAGS) $^ -o $@
+$(UNIV_ELF): $(UNIV_OBJ) | $(DIRS)
+	$(LD) $(CARLDFLAGS) $^ -o $@
 
-#$(UNIV_PRO): $(UNIV_ELF)
+$(UNIV_PRO): $(UNIV_ELF)
 	$(OBJCOPY) -O binary --remove-section=.bss $< $@
 
 # --- font embed ---
@@ -312,7 +312,7 @@ $(ABUILD)/libc/%.o: libc/%.c | $(DIRS)
 	$(CC) $(TCFLAGS) -c $< -o $@
 
 # --- disk image ---
-$(DISK): $(BOOT_EFI) $(KERN_BIN) $(TERM_PRO) | $(DIRS) #$(UNIV_PRO) | $(DIRS)
+$(DISK): $(BOOT_EFI) $(KERN_BIN) $(TERM_PRO) $(UNIV_PRO) | $(DIRS)
 	@echo "[disk] GPT + FAT32 ESP -> $@"
 	rm -f $(ESP_IMG)
 	$(MKFAT) -F32 -C $(ESP_IMG) $(ESP_KB)
@@ -326,7 +326,7 @@ $(DISK): $(BOOT_EFI) $(KERN_BIN) $(TERM_PRO) | $(DIRS) #$(UNIV_PRO) | $(DIRS)
 	$(MCOPY) -i $(ESP_IMG) $(BOOT_EFI)  ::/EFI/BOOT/BOOTX64.EFI
 	$(MCOPY) -i $(ESP_IMG) $(KERN_BIN)  ::/space/sys/kern/kernel.bin
 	$(MCOPY) -i $(ESP_IMG) $(TERM_PRO)  ::/space/sys/term.pro
-#	$(MCOPY) -i $(ESP_IMG) $(UNIV_PRO)  ::/space/user/univ.pro
+	$(MCOPY) -i $(ESP_IMG) $(UNIV_PRO)  ::/space/user/univ.pro
 	$(DD) if=$(ESP_IMG) of=$(DISK) bs=$(ESP_OFF) seek=1 conv=notrunc status=none
 	@echo "[disk] done: $@"
 

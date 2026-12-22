@@ -19,4 +19,4 @@ void* realloc(void* ptr, ulong new_size);
 
 void free(void* ptr);
 
-#endif //MEM_H
+#endif // MEM_H

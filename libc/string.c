@@ -6,151 +6,162 @@
     ======================================
 */
 
-#include <string.h>
 #include <stdint.h>
 #include <types.h>
+#include <stddef.h>
 
-void* memset(void* dst, int val, size_t len) {
-    uchar* d = (uchar*)dst;
-    while(len--) *d++ = (uchar)val;
+void* memset(void* dst, int val, ullong len) {
+	uchar* d = (uchar*)dst;
+	while(len--)
+		*d++ = (uchar)val;
 
-    return dst;
+	return dst;
 }
 
+// safety slow (rewrite soon)
+void* memcpy(void* dst, const void* src, ullong len) {
+	uchar*       d = (uchar*)dst;
+	const uchar* s = (const uchar*)src;
 
-// safety slow (rewritte soon)
-void* memcpy(void* dst, const void* src, size_t len) {
-    uchar* d = (uchar*)dst;
-    const uchar* s = (const uchar*)src;
+	while(len > 0 && ((uintptr_t)d & 3) != 0) {
+		*d++ = *s++;
+		--len;
+	}
 
-    while(len > 0 && ((uintptr_t)d & 3) != 0) {
-        *d++ = *s++;
-        --len;
-    }
+	int s_is_aligned = ((uintptr_t)s & 3) == 0;
 
-    int s_is_aligned = ((uintptr_t)s & 3) == 0;
+	ullong* d64 = (ullong*)d;
+	ullong* s64 = (ullong*)s;
 
-    ullong* d64 = (ullong*)d;
-    ullong* s64 = (ullong*)s;
+	while(len >= 64 && s_is_aligned) {
+		d64[0] = s64[0];
+		d64[1] = s64[1];
+		d64[2] = s64[2];
+		d64[3] = s64[3];
+		d64[4] = s64[4];
+		d64[5] = s64[5];
+		d64[6] = s64[6];
+		d64[7] = s64[7];
 
-    while(len >= 64 && s_is_aligned) {
-        d64[0] = s64[0];
-        d64[1] = s64[1];
-        d64[2] = s64[2];
-        d64[3] = s64[3];
-        d64[4] = s64[4];
-        d64[5] = s64[5];
-        d64[6] = s64[6];
-        d64[7] = s64[7];
+		d64 += 8;
+		s64 += 8;
+		len -= 64;
+	}
 
-        d64 += 8;
-        s64 += 8;
-        len -= 64;
-    }
+	while(len >= 8 && s_is_aligned) {
+		*d64++ = *s64++;
+		len -= 8;
+	}
 
-    while(len >= 8 && s_is_aligned) {
-        *d64++ = *s64++;
-        len -= 8;
-    }
+	d = (uchar*)d64;
+	s = (uchar*)s64;
 
-    d = (uchar*)d64;
-    s = (uchar*)s64;
-
-    while(len > 0) {
-        *d++ = *s++;
-        len--;
-    }
-    return dst;
+	while(len > 0) {
+		*d++ = *s++;
+		len--;
+	}
+	return dst;
 }
 
 void* memmove(void* dst, const void* src, size_t len) {
-    if(dst > src) {
-        uchar* d = (uchar*)dst + len;
-        uchar* s = (uchar*)src + len;
-        while(len--) *--d = *--s;
+	if(dst > src) {
+		uchar* d = (uchar*)dst + len;
+		uchar* s = (uchar*)src + len;
+		while(len--)
+			*--d = *--s;
 
-        return dst;
-    } else if(dst < src) {
-        return memcpy(dst, src, len);
-    } else {
-        return dst;
-    }
+		return dst;
+	} else if(dst < src) {
+		return memcpy(dst, src, len);
+	} else {
+		return dst;
+	}
 }
 
 // maybe slow
 int memcmp(const void* a, const void* b, size_t len) {
-    const uchar* first = (const uchar*)a;
-    const uchar* second = (const uchar*)b;
+	const unsigned char* first = (const unsigned char*)a;
+	const unsigned char* second = (const unsigned char*)b;
 
-    while(len--) {
-        if(*first != *second) return *first - *second;
-        first++;
-        second++;
-    }
+	while(len--) {
+		if(*first != *second)
+			return *first - *second;
+		first++;
+		second++;
+	}
 
-    return 0;
+	return 0;
 }
 
 size_t strlen(const char* s) {
-    size_t len = 0;
+	size_t len = 0;
 
-    while(*s++) {
-        len++;
-    }
-    return len;
+	while(*s++) {
+		len++;
+	}
+	return len;
 }
 
 /* TOO SLOW */
 int strcmp(const char* a, const char* b) {
-    while(*a != '\0' && *b != '\0') {
-        if(*a != *b) break;
-        a++;
-        b++;
-    }
+	while(*a != '\0' && *b != '\0') {
+		if(*a != *b)
+			break;
+		a++;
+		b++;
+	}
 
-    return *(const unsigned char*)a - *(const unsigned char*)b;
+	return *(unsigned const char*)a - *(unsigned const char*)b;
 }
 
-
 int strncmp(const char* a, const char* b, size_t len) {
-    if(len == 0) return 0;
+	if(len == 0)
+		return 0;
 
-    while(len-- && (*a != '\0' && *b != '\0')) {
-        if(*a != *b) break;
-        a++;
-        b++;
-    }
+	while(*a != '\0' && *b != '\0') {
+		if(!--len) {
+			return 0;
+		}
 
-    return *(const unsigned char*)a - *(const unsigned char*)b;
+		if(*a != *b)
+			break;
+		a++;
+		b++;
+	}
+	return *(unsigned const char*)a - *(unsigned const char*)b;
 }
 
 char* strcat(char* dst, const char* src) {
-    char* ptr = dst;
+	char* ptr = dst;
 
-    while(*dst != '\0') dst++;
+	while(*dst != '\0')
+		dst++;
 
-    while((*dst++ = *src++)) {}
+	while((*dst++ = *src++)) {
+	}
 
-    return ptr;
+	return ptr;
 }
 
-char* strrchr(const char *str, int ch) {
-    char* last = NULL;
+char* strrchr(const char* str, int ch) {
+	char* last = NULL;
 
-    do {
-        if(*str == (uchar)ch) {
-            last = (char*)str;
-        }
-    } while(*str++);
+	do {
+		if(*str == (unsigned char)ch) {
+			last = (char*)str;
+		}
+	} while(*str++);
 
-    return last;
+	return last;
 }
 
-char* strcpy(char *dst, const char *src) {
-    if(!dst || !src) return NULL;
+char* strcpy(char* dst, const char* src) {
+	if(!dst || !src)
+		return NULL;
 
-    char* ptr = dst;
+	char* ptr = dst;
 
-    while((*dst++ = *src++)) {}
-    return ptr;
+	while((*dst++ = *src++)) {
+	}
+	return ptr;
 }

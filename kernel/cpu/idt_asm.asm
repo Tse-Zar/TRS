@@ -81,6 +81,12 @@ isr_common:
     push r8
 
     xor eax, eax
+    mov ax, ds
+    push rax
+    xor eax, eax
+    mov ax, es
+    push rax
+    xor eax, eax
     mov ax, fs
     push rax
     xor eax, eax

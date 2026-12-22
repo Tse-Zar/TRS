@@ -11,14 +11,14 @@
 
 #include <types.h>
 
-#define IRQ_BASE    0x20
+#define IRQ_BASE 0x20
 
 typedef struct {
-    ulong gs, fs;
-    ulong r8, r9, r10, r11, r12, r13, r14, r15;
-    ulong rdi, rsi, rbp, rbx, rdx, rcx, rax;
-    ulong int_no, err_code;
-    ulong rip, cs, rflags, rsp, ss;
+	ulong gs, fs;
+	ulong r8, r9, r10, r11, r12, r13, r14, r15;
+	ulong rdi, rsi, rbp, rbx, rdx, rcx, rax;
+	ulong int_no, err_code;
+	ulong rip, cs, rflags, rsp, ss;
 } _regs_t;
 
 typedef void (*isr_handler_t)(_regs_t* reg);
