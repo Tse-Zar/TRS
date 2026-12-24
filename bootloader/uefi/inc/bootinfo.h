@@ -1,16 +1,18 @@
 #ifndef BOOTINFO_H
 #define BOOTINFO_H
 
-#define KERNEL_VBASE    0xFFFFFFFF80000000ULL
-#define KERNEL_FB_VBASE 0xFFFFFFFF60000000ULL
-#define KSTACK_VBASE    0xFFFFFFFFF0000000ULL
-#define BOOTINFO_VBASE  0xFFFFFFFFF8000000ULL
-#define PMMBMP_VBASE    0xFFFFFFFFF8100000ULL
-#define MMAP_VBASE      0xFFFFFFFFF9000000ULL
-#define KERNEL_MAX_PHYS 0x80000000ULL
-#define KERNEL_STACK_PG 32
+/* --- KERNEL MMAP PARAMS --- */
+#define KERNEL_VBASE       0xFFFFFFFF80000000ULL
+#define KERNEL_FB_VBASE    0xFFFFFFFF60000000ULL
+#define KERNEL_STACK_VBASE 0xFFFFFFFFF0000000ULL
+#define BOOTINFO_VBASE     0xFFFFFFFFF8000000ULL
+#define KERNEL_MAX_PHYS    0x80000000ULL
+#define KERNEL_STACK_PG    32
 
-/* --- page table ehtry --- */
+#define PMM_BM_VBASE       0xFFFFFFFFF8100000ULL
+#define MMAP_VBASE         0xFFFFFFFFF9000000ULL
+
+/* --- page table entry --- */
 #define PTE_P           (1ULL << 0)
 #define PTE_WR          (1ULL << 1)
 #define PTE_US          (1ULL << 2)
@@ -71,7 +73,9 @@ typedef struct {
 	unsigned int reserved_mask;
 } framebuf_info_t;
 
+#define BOOTINFO_MAGIC 0x54525342u
 typedef struct {
+	unsigned int    magic;
 	framebuf_info_t fb;
 
 	unsigned long long mmap_vaddr;

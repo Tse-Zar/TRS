@@ -32,7 +32,7 @@ typedef struct {
 
 #define PRO_HDR_SIZE sizeof(pro_hdr_t)
 
-int start_proc(const char* path);
+int startapp(const char* path);
 proc_t* proc_current(void);
 
 proc_t* proc_push(const char* name, unsigned long long img_base, unsigned long long img_pages, unsigned long long stack_base, unsigned long long stack_pages);

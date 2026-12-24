@@ -375,10 +375,10 @@ static void map_kernel(void) {
 	map_4k(_kern_phys, _kern_phys, _kern_code_pages * PG, MM_CODE);
 	map_4k(virt, phys, bytes, MM_DATA);
 	map_4k(KERNEL_VBASE, _kern_phys, _kern_code_pages * PG, MM_CODE);
-	map_4k(KSTACK_VBASE, _stack_phys, KERNEL_STACK_PG * PG, MM_DATA);
+	map_4k(KERNEL_STACK_VBASE, _stack_phys, KERNEL_STACK_PG * PG, MM_DATA);
 	map_4k(BOOTINFO_VBASE, _bi_phys, PG, MM_DATA);
 	map_4k(MMAP_VBASE, _mmap_phys, _mmap_buf_pages * PG, MM_DATA);
-	map_4k(PMMBMP_VBASE, _bmap_phys, _bmap_pages * PG, MM_DATA);
+	map_4k(PMM_BM_VBASE, _bmap_phys, _bmap_pages * PG, MM_DATA);
 	map_4k(KERNEL_FB_VBASE, _bootinfo.fb.base, pages_of(_bootinfo.fb.size) * PG,
 	       MM_DEV);
 }
@@ -552,7 +552,7 @@ efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE* SystemTable) {
 	      _kern_phys, _kern_pages, _kern_code_pages, _kern_entry);
 
 	_stack_phys = alloc_pages(LOW_TOP, KERNEL_STACK_PG, EfiLoaderData);
-	_stack_top = KSTACK_VBASE + KERNEL_STACK_PG * PG;
+	_stack_top = KERNEL_STACK_VBASE + KERNEL_STACK_PG * PG;
 	_bi_phys = alloc_pages(LOW_TOP, 1, EfiLoaderData);
 	_bmap_phys = alloc_pages(LOW_TOP, _bmap_pages, EfiLoaderData);
 	_bmap = (unsigned char*)(UINTN)_bmap_phys;
@@ -574,7 +574,7 @@ efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE* SystemTable) {
 	_bootinfo.kern_base = KERNEL_VBASE;
 	_bootinfo.kern_size = _kern_size;
 	_bootinfo.hight_half = 1;
-	_bootinfo.bitmap_vaddr = PMMBMP_VBASE;
+	_bootinfo.bitmap_vaddr = PMM_BM_VBASE;
 	_bootinfo.bitmap_size = _bmap_pages * PG;
 	_bootinfo.mmap_paddr = _mmap_phys;
 	_bootinfo.kern_paddr = _kern_phys;
@@ -586,6 +586,7 @@ efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE* SystemTable) {
 	_bootinfo.mmap_size = _mmap_size;
 	_bootinfo.mmap_dsize = _mmap_dsize;
 	_bootinfo.total_pages = _total_pages;
+	_bootinfo.magic = BOOTINFO_MAGIC;
 	b_memcpy((void*)(UINTN)_bi_phys, &_bootinfo, sizeof(_bootinfo));
 
 	enable_nx();

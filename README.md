@@ -191,6 +191,14 @@ trs.img
 
 ---
 
+<details>
+<summary><b>Литература</b></summary>
+
+* [Intel SDM Volume 3A](https://cdrdv2-public.intel.com/812386/253668-sdm-vol-3a.pdf) - Основная документация по x86_64 (part 1)
+
+* [OsDev Wiki](https://wiki.osdev.org/X86_Paging) - Википедия по созданию операционных системи
+</details>
+
 <div align="center">
 
 **TRS** · Tsezar Reliable System

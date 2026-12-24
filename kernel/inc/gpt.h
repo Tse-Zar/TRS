@@ -10,7 +10,7 @@
 #define GPT_H
 
 typedef struct {
-	unsigned long long frist_lba;
+	unsigned long long first_lba;
 	unsigned long long last_lba;
 } gpt_part_t;
 

@@ -77,7 +77,7 @@ int gpt_find_partition(unsigned int disk_id, const unsigned char* type_guid,
 			continue;
 
 		if(memcmp(entry->type_guid, type_guid, 16) == 0) {
-			out->frist_lba = entry->first_lba;
+			out->first_lba = entry->first_lba;
 			out->last_lba = entry->last_lba;
 			return 0;
 		}

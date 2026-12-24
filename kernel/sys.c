@@ -7,6 +7,7 @@
 #include <sys.h>
 #include <timer.h>
 #include <dump.h>
+#include <process.h>
 
 #define ABI_NAME_MAX 32
 
@@ -126,7 +127,7 @@ void syscall_handler(_regs_t* reg) {
 		}
 		case SYS_START_PROC: {
 			reg->rax =
-			    (unsigned long long)(long long)start_proc((const char*)reg->rdx);
+			    (unsigned long long)(long long)startproc((const char*)reg->rdx);
 			break;
 		}
 		case SYS_GET_TICKS: {

@@ -25,47 +25,34 @@
 #include <sys.h>
 #include <timer.h>
 #include <version.h>
+#include <process.h>
 
-boot_info_t _boot;
+static boot_info_t _boot;
+static void kernel_idle(void) {
+    while(true) {
+	__asm__ volatile("sti; hlt");
+    }
+}
 
 #define YES                                   \
 	do {                                      \
 		dsp_set_color(_OliveBright, _TermBG); \
-		dsp_set_cursor(44, 0);                \
+		dsp_set_cursor(25, -1);               \
 		dsp_print("[+]\n");                   \
+		dsp_set_color(_PhosphorP1, _TermBG);  \
 	} while(0)
 
 #define NO                                  \
 	do {                                    \
 		dsp_set_color(_GasPlasma, _TermBG); \
-		dsp_set_cursor(44, 0);              \
+		dsp_set_cursor(25, -1);             \
 		dsp_print("[-]\n");                 \
+		__asm__ volatile("cli; hlt");       \
 	} while(0)
-
-#define PRINT_STATUE                         \
-	do {                                     \
-		dsp_set_color(_Green, _TermBG);      \
-		if(i < 24)                           \
-			dsp_print(statue[i++]);          \
-		dsp_set_cursor(20, 0);               \
-		dsp_set_color(_PhosphorP1, _TermBG); \
-	} while(0)
-
-static const char* statue[24] = {
-    "    %%%", "   =====", "  &%&%%%&", "  %& < <% ",
-    "   &\\__/", "    \\ |____", "   .', ,  ()", "  / -.  _)| ",
-    " |_(_.    |", " '-'\\  )  |", " trs )    |", "    /  .  ).",
-    "   /    _. |", " /'---':.-'|", "(__.' /    /", " \\   ( /  /",
-    "  \\ /  _  | ", "   \\  |  '|", "   | . \\  |", "   |(     | ",
-    "   |  \\ \\ |", "    \\  )\\ |", "   __)/ / \\", "--\"--(_.Ooo'----"};
-
-#define DBG_PORT 0x3F8
-static void dbg(char c) {
-	__asm__ volatile("outb %0, %1" ::"a"(c), "d"((unsigned short)DBG_PORT));
-}
 
 void kmain(boot_info_t* bi) {
-	dbg('K');
+	if(bi->magic != BOOTINFO_MAGIC)
+		kpanic("Incorrect boot info.", __FILE__, __LINE__);
 	memcpy(&_boot, bi, sizeof(boot_info_t));
 
 	/* --- inits --- */
@@ -76,125 +63,76 @@ void kmain(boot_info_t* bi) {
 	vmm_init();
 
 	__asm__ volatile("sti");
-	int i = 0;
+
 	dsp_init(_boot.fb);
-	PRINT_STATUE;
-	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("Display initialized. ");
 	YES;
-
-	PRINT_STATUE;
 	dsp_print("GDT initialized. ");
 	YES;
-
-	PRINT_STATUE;
 	dsp_print("IDT initialized. ");
 	YES;
-
-	PRINT_STATUE;
 	dsp_print("PIC remapped. ");
 	YES;
-
-	PRINT_STATUE;
 	dsp_print("Memory initialized. ");
 	YES;
 
 	timer_init();
-	PRINT_STATUE;
 	dsp_print("Timer initialized. ");
 	YES;
 
-	PRINT_STATUE;
 	kb_init();
 	dsp_print("Keyboard initialized. ");
 	YES;
 
-	PRINT_STATUE;
 	int dsk_count = disk_init();
 	dsp_print("Disk initialized. ");
+	if(dsk_count <= 0) {
+		NO;
+	}
 	YES;
 
-	PRINT_STATUE;
 	syscall_init();
 	dsp_print("Syscall initialized. ");
 	YES;
-	PRINT_STATUE;
+
 	dsp_set_color(_PhosphorP1, _TermBG);
 	int ferr = fat32_init(0);
 	dsp_print("FAT32 initialized. ");
 	if(ferr != FAT_ERR_NONE) {
 		NO;
-	} else {
-		YES;
 	}
-
-	PRINT_STATUE;
+	YES;
 	dsp_print("\n");
-	PRINT_STATUE;
-	dsp_print("System info:\n");
-	PRINT_STATUE;
-	dsp_set_color(_PhosphorP1, _TermBG);
-	dsp_print("----\n");
 
-	PRINT_STATUE;
+	dsp_print("System info:\n");
+	dsp_print("------------\n");
 	dsp_print("Disks count: ");
 	dsp_print_dec(dsk_count);
 	dsp_print("\n");
-
-	if(ferr == FAT_ERR_NONE) {
-		DirInfo info;
-		if(fat_stat("/dsk/space/sys/kern/kernel.bin", &info) == FAT_ERR_NONE) {
-			PRINT_STATUE;
-			dsp_set_color(_PhosphorP1, _TermBG);
-			dsp_print("kernel.bin size: ");
-			dsp_print_dec((int)info.size);
-			dsp_print("\n");
-		} else {
-			kpanic("NO DISK", __FILE__, __LINE__);
-		}
+	DirInfo info;
+	if(fat_stat("/dsk/space/sys/kern/kernel.bin", &info) == FAT_ERR_NONE) {
+		dsp_print("kernel.bin size: ");
+		dsp_print_dec((int)info.size);
+		dsp_print("\n");
+	} else {
+		kpanic("NO DISK", __FILE__, __LINE__);
 	}
 
-	PRINT_STATUE;
-	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("usable pages: ");
 	dsp_print_dec(pmm_usable_pages());
 	dsp_print("\n");
-	PRINT_STATUE;
-	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("used pages: ");
 	dsp_print_dec(pmm_used_pages());
-
 	dsp_print("\n");
-	PRINT_STATUE;
-	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("\n");
-	PRINT_STATUE;
-	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("TRS OS v" __TRS_VERSION "\n");
-	PRINT_STATUE;
-	dsp_set_color(_PhosphorP1, _TermBG);
 	dsp_print("==============\n\n");
-
-	dsp_set_color(_Amber, _TermBG);
-	dsp_print("> [SYSTEM] ready.\n\n");
-
-	dsp_set_color(_Amber, _TermBG);
-	dsp_print("START TERMINAL..\n");
-	dsp_print("Press any key for work!");
-
-	stream_t* kb = kbd_get_stream();
-	char      c = 0;
-	while(1) {
-		if(stream_try_read(kb, &c, 1))
-			break;
-		__asm__ volatile("pause");
-	}
 
 	dsp_set_color(_Amber, _TermBG);
 	dsp_clear();
 
-	if(start_proc("/dsk/space/sys/term.pro") != 0)
+	if(startproc("/dsk/space/sys/term.pro") != 0)
 		kpanic("No terminal.", __FILE__, __LINE__);
 
-	kpanic("Kernel returned", __FILE__, __LINE__);
+	kernel_idle();
 }

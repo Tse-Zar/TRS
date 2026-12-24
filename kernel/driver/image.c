@@ -19,7 +19,7 @@ typedef struct {
 
 static long            dsp_y = 0, dsp_x = 0;
 static psf_header*     font;
-static unsigned int    bg = _TermBG, fg = _Amber;
+static unsigned int    bg = _TermBG, fg = _PhosphorP1;
 static framebuf_info_t fb;
 static framebuf_info_t back;
 
@@ -32,6 +32,15 @@ void dsp_flip(void) {
 		bytes = (unsigned long long)fb.pitch * fb.height;
 
 	memcpy((void*)fb.base, (void*)back.base, bytes);
+}
+
+void dsp_print_border(void) {
+	unsigned int* dst = (unsigned int*)back.base;
+	for(unsigned long long y = 0; y < fb.height; ++y) {
+		for(unsigned long long x = 0; x < fb.width; ++x) {
+			dst[y * fb.width + x] = _OliveBright;
+		}
+	}
 }
 
 void dsp_reset_cursor(void) {
@@ -90,6 +99,7 @@ void dsp_init(framebuf_info_t framebuffer) {
 	}
 
 	dsp_clear();
+	// dsp_print_border();
 }
 
 /* display print decimal number */
@@ -211,7 +221,7 @@ void dsp_print_hex(unsigned long long v) {
 	dsp_print(buf);
 }
 
-void dsp_set_cursor(unsigned int x, unsigned int y) {
-	dsp_x = x ? x * font->width : dsp_x;
-	dsp_y = y ? y * font->height : dsp_y;
+void dsp_set_cursor(long long x, long long y) {
+	dsp_x = (x >= 0) ? x * font->width : dsp_x;
+	dsp_y = (y >= 0) ? y * font->height : dsp_y;
 }

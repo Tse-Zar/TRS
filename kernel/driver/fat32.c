@@ -42,7 +42,7 @@ int fat32_init(unsigned int disk_id) {
 		return FAT_ERR_NOFAT;
 
 	g_disk_id = disk_id;
-	g_base_lba = (unsigned int)esp.frist_lba;
+	g_base_lba = (unsigned int)esp.first_lba;
 
 	DiskOps ops;
 	ops.read = fat32_read_sect;
