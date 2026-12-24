@@ -3,6 +3,7 @@
 #include <memory_paging.h>
 #include <stdbool.h>
 #include <string.h>
+#include <bootinfo.h>
 
 #define PSF2_MAGIC 0x72B54A86
 
@@ -87,6 +88,7 @@ void dsp_init(framebuf_info_t framebuffer) {
 	font = (psf_header*)_binary_ter_v32b_psf_start;
 
 	fb = framebuffer;
+	fb.base = KERNEL_FB_VBASE;
 	back = framebuffer;
 
 	unsigned long long bytes = fb.size;

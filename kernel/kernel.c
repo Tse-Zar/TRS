@@ -29,9 +29,9 @@
 
 static boot_info_t _boot;
 static void kernel_idle(void) {
-    while(true) {
-	__asm__ volatile("sti; hlt");
-    }
+	while(true) {
+		__asm__ volatile("sti; hlt");
+	}
 }
 
 #define YES                                   \

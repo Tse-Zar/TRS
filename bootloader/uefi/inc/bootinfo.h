@@ -78,7 +78,6 @@ typedef struct {
 	unsigned int    magic;
 	framebuf_info_t fb;
 
-	unsigned long long mmap_vaddr;
 	unsigned long long mmap_paddr;
 	unsigned long long mmap_size;
 	unsigned long long mmap_dsize;
@@ -87,12 +86,10 @@ typedef struct {
 	unsigned long long identity_base;
 
 	unsigned long long kern_size;
-	unsigned long long kern_base;
 	unsigned long long kern_paddr;
 	unsigned long long kern_code_pg;
 	unsigned long long hight_half;
 
-	unsigned long long bitmap_vaddr;
 	unsigned long long bitmap_paddr;
 	unsigned long long total_pages;
 	unsigned long long bitmap_size;
