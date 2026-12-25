@@ -9,7 +9,7 @@
 
 [EXTERN isr_dispatcher]
 [GLOBAL isr_stub_table]
-[GLOBAL isr_restore]
+
 
 %macro ISR_NOERR 1
 isr_stub_%1:
@@ -95,17 +95,19 @@ isr_common:
 
     cld
     mov rdi, rsp
+    mov rbp, rsp
     and rsp, -16
     call isr_dispatcher
-    test rax, rax
-    jz isr_bad_frame
-    mov rsp, rax
+    mov rsp, rbp
 
-isr_restore:
     pop rax
     mov gs, ax
     pop rax
     mov fs, ax
+    pop rax
+    mov es, ax
+    pop rax
+    mov ds, ax
 
     pop r8
     pop r9
@@ -125,10 +127,8 @@ isr_restore:
 
     add rsp, 16
     iretq
-isr_bad_frame:
-    ud2             ; panic
 
-section .rodata
+section .data
 align 8
 isr_stub_table:
 %assign i 0

@@ -1,45 +1,26 @@
-#include <timer.h>
+#include <idt.h>
 #include <pic.h>
+#include <timer.h>
 #include <io.h>
-#include <thread.h>
 
-#define PIT_FREQ 1193182U
-#define PIT_CMD  0x43
-#define PIT_CH0  0x40
+#define PIT_HZ 1193182u
 
-static volatile ullong ticks;
-static uint            hz_actual = TIMER_HZ;
+static volatile unsigned long long ticks_count;
+static unsigned int                div = (PIT_HZ + 500) / 1000;
 
-void timer_init() {
+void timer_dispatcher(_regs_t* reg) {
+	(void)reg;
+	ticks_count++;
+}
 
-	uint div = PIT_FREQ / hz_actual;
-	if(!div)
-		div = 1;
-	if(div > 65535)
-		div = 65535;
-	hz_actual = PIT_FREQ / div;
+void timer_init(void) {
+	ticks_count = 0;
+	outb(0x43, 0x36);
+	outb(0x40, div & 0xFF);
+	outb(0x40, div >> 8);
+	irq_install(0, timer_dispatcher);
 
-	outb(PIT_CMD, 0x36);
-	outb(PIT_CH0, (uchar)(div & 0xFF));
-	outb(PIT_CH0, (uchar)((div >> 8) & 0xFF));
-
-	irq_install(0, timer_handler);
 	pic_unmask(0);
 }
 
-void timer_handler(_regs_t* reg) {
-	(void)reg;
-	ticks++;
-}
-
-ullong timer_ticks(void) {
-	return ticks;
-}
-
-ullong timer_hz(void) {
-	return hz_actual;
-}
-
-ullong timer_uptime_ms(void) {
-	return ticks * 1000ULL / hz_actual;
-}
+unsigned long long get_ticks(void) { return ticks_count; }

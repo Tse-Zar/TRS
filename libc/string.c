@@ -7,21 +7,20 @@
 */
 
 #include <stdint.h>
-#include <types.h>
-#include <stddef.h>
+#include <string.h>
 
-void* memset(void* dst, int val, ullong len) {
-	uchar* d = (uchar*)dst;
+void* memset(void* dst, int val, size_t len) {
+	unsigned char* d = (unsigned char*)dst;
 	while(len--)
-		*d++ = (uchar)val;
+		*d++ = (unsigned char)val;
 
 	return dst;
 }
 
-// safety slow (rewrite soon)
-void* memcpy(void* dst, const void* src, ullong len) {
-	uchar*       d = (uchar*)dst;
-	const uchar* s = (const uchar*)src;
+// safety slow (rewritte soon)
+void* memcpy(void* dst, const void* src, size_t len) {
+	unsigned char*       d = (unsigned char*)dst;
+	const unsigned char* s = (const unsigned char*)src;
 
 	while(len > 0 && ((uintptr_t)d & 3) != 0) {
 		*d++ = *s++;
@@ -30,8 +29,8 @@ void* memcpy(void* dst, const void* src, ullong len) {
 
 	int s_is_aligned = ((uintptr_t)s & 3) == 0;
 
-	ullong* d64 = (ullong*)d;
-	ullong* s64 = (ullong*)s;
+	uint64_t* d64 = (uint64_t*)d;
+	uint64_t* s64 = (uint64_t*)s;
 
 	while(len >= 64 && s_is_aligned) {
 		d64[0] = s64[0];
@@ -53,8 +52,8 @@ void* memcpy(void* dst, const void* src, ullong len) {
 		len -= 8;
 	}
 
-	d = (uchar*)d64;
-	s = (uchar*)s64;
+	d = (unsigned char*)d64;
+	s = (unsigned char*)s64;
 
 	while(len > 0) {
 		*d++ = *s++;
@@ -65,8 +64,8 @@ void* memcpy(void* dst, const void* src, ullong len) {
 
 void* memmove(void* dst, const void* src, size_t len) {
 	if(dst > src) {
-		uchar* d = (uchar*)dst + len;
-		uchar* s = (uchar*)src + len;
+		unsigned char* d = (unsigned char*)dst + len;
+		unsigned char* s = (unsigned char*)src + len;
 		while(len--)
 			*--d = *--s;
 

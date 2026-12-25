@@ -17,7 +17,7 @@ static gdt_entry gdt[GDT_ENTRIES + 1];
 static gdt_ptr   gdt_p;
 static tss_t     tss;
 
-static uchar df_stack[8192] __attribute__((aligned(16)));
+static unsigned char df_stack[8192] __attribute__((aligned(16)));
 
 static void gdt_set_gate(int i, unsigned int base, unsigned int limit,
                          unsigned char access, unsigned char flags) {

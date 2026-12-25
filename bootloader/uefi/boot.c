@@ -3,10 +3,16 @@
     = TSEZAR TSEZAR TSEZAR TSEZAR TSEZAR =
     = ---------------------------------- =
     = UEFI Bootloader for TRS ---------- =
-    = 4K page bitmap with mem class ---- =
-    = ----------- (unused/code/data/dev) =
     ======================================
 */
+
+/* Bootloader tasks:
+    - Init GOP framebuffer
+    - Find and Load kernel
+    - Exit BootServices
+    - Start Kernel
+    - Create MemMap
+    - */
 
 #include <stddef.h>
 #include <bootinfo.h>
@@ -31,9 +37,9 @@ typedef struct {
 	unsigned long long e[512];
 } __attribute__((aligned(4096))) pt_t;
 
-static EFI_HANDLE  _imagehandle;
-static boot_info_t _bootinfo;
-static pt_t*       _pml4;
+static EFI_HANDLE   _imagehandle;
+static boot_info_t* _bootinfo;
+static pt_t*        _pml4;
 
 static EFI_GUID img_guid = EFI_LOADED_IMAGE_PROTOCOL_GUID;
 static EFI_GUID sfs_guid = EFI_SIMPLE_FILE_SYSTEM_PROTOCOL_GUID;
@@ -44,7 +50,7 @@ static unsigned long long _bmap_pages, _bmap_phys;
 static unsigned long long _total_pages, _ram_top;
 
 static EFI_MEMORY_DESCRIPTOR* _mmap;
-static unsigned long long     _mmap_size, _mmap_dsize, _mmap_key, _mmap_phys,
+static unsigned long long     _mmap_size, _mmap_dsize, _mmap_phys,
     _mmap_buf_pages;
 static unsigned long long _kern_phys, _kern_pages, _kern_code_pages,
     _kern_entry, _kern_size;
@@ -59,56 +65,13 @@ static unsigned long long _bi_phys, _img_base, _img_pages;
 static void fatal(const char* msg) {
 	Print(L"\r\n<< UEFI FATAL >> %a\r\n", msg);
 	while(1)
-		__asm__ volatile("hlt");
+		__asm__ volatile("cli; hlt");
 }
 
 static unsigned long long pages_of(unsigned long long bytes) {
 	return (bytes + PG - 1) / PG;
 }
 
-void* b_memcpy(void* dst, const void* src, size_t len) {
-	unsigned char*       d = (unsigned char*)dst;
-	const unsigned char* s = (const unsigned char*)src;
-
-	while(len > 0 && ((uintptr_t)d & 3) != 0) {
-		*d++ = *s++;
-		--len;
-	}
-
-	int s_is_aligned = ((uintptr_t)s & 3) == 0;
-
-	uint32_t* d32 = (uint32_t*)d;
-	uint32_t* s32 = (uint32_t*)s;
-
-	while(len >= 32 && s_is_aligned) {
-		d32[0] = s32[0];
-		d32[1] = s32[1];
-		d32[2] = s32[2];
-		d32[3] = s32[3];
-		d32[4] = s32[4];
-		d32[5] = s32[5];
-		d32[6] = s32[6];
-		d32[7] = s32[7];
-
-		d32 += 8;
-		s32 += 8;
-		len -= 32;
-	}
-
-	while(len >= 4 && s_is_aligned) {
-		*d32++ = *s32++;
-		len -= 4;
-	}
-
-	d = (unsigned char*)d32;
-	s = (unsigned char*)s32;
-
-	while(len > 0) {
-		*d++ = *s++;
-		len--;
-	}
-	return dst;
-}
 static unsigned long long alloc_pages(unsigned long long max_addr,
                                       unsigned long long n, UINT32 type) {
 	unsigned long long a = max_addr ? max_addr - 1 : 0;
@@ -213,12 +176,13 @@ static int is_ram(UINT32 type) {
 }
 
 static int is_free(UINT32 type) {
-	return type == EfiConventionalMemory || type == EfiLoaderCode || type == EfiLoaderData ||
-	       type == EfiBootServicesCode || type == EfiBootServicesData || type == EfiACPIReclaimMemory;
+	return type == EfiConventionalMemory || type == EfiLoaderCode ||
+	       type == EfiLoaderData || type == EfiBootServicesCode ||
+	       type == EfiBootServicesData || type == EfiACPIReclaimMemory;
 }
 
-static EFI_STATUS read_map(void* buf, unsigned long long cap, UINTN* size, UINTN* key,
-                           UINTN* dsize) {
+static EFI_STATUS read_map(void* buf, unsigned long long cap, UINTN* size,
+                           UINTN* key, UINTN* dsize) {
 	UINTN sz = (UINTN)cap;
 	UINTN k = 0;
 	UINTN d = 0;
@@ -374,11 +338,11 @@ static void map_kernel(void) {
 	map_4k(_kern_phys, _kern_phys, _kern_code_pages * PG, MM_CODE);
 	map_4k(virt, phys, bytes, MM_DATA);
 	map_4k(KERNEL_VBASE, _kern_phys, _kern_code_pages * PG, MM_CODE);
-	map_4k(KSTACK_VBASE, _stack_phys, KERNEL_STACK_PG * PG, MM_DATA);
+	map_4k(KERNEL_STACK_VBASE, _stack_phys, KERNEL_STACK_PG * PG, MM_DATA);
 	map_4k(BOOTINFO_VBASE, _bi_phys, PG, MM_DATA);
 	map_4k(MMAP_VBASE, _mmap_phys, _mmap_buf_pages * PG, MM_DATA);
-	map_4k(PMMBMP_VBASE, _bmap_phys, _bmap_pages * PG, MM_DATA);
-	map_4k(KERNEL_FB_VBASE, _bootinfo.fb.base, pages_of(_bootinfo.fb.size) * PG,
+	map_4k(PMM_BM_VBASE, _bmap_phys, _bmap_pages * PG, MM_DATA);
+	map_4k(KERNEL_FB_VBASE, _bootinfo->fb.base, pages_of(_bootinfo->fb.size) * PG,
 	       MM_DEV);
 }
 
@@ -457,7 +421,7 @@ static void init_framebuf(void) {
 			fatal("no linear framebufer");
 	}
 
-	_bootinfo.fb =
+	_bootinfo->fb =
 	    (framebuf_info_t){.base = gop->Mode->FrameBufferBase,
 		                  .size = gop->Mode->FrameBufferSize,
 		                  .width = mi->HorizontalResolution,
@@ -469,7 +433,7 @@ static void init_framebuf(void) {
 		                  .bmask = bm,
 		                  .reserved_mask = mi->PixelInformation.ReservedMask};
 
-	if(!_bootinfo.fb.base || !_bootinfo.fb.width || !_bootinfo.fb.height)
+	if(!_bootinfo->fb.base || !_bootinfo->fb.width || !_bootinfo->fb.height)
 		fatal("bad framebuffer.");
 }
 
@@ -543,7 +507,7 @@ efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE* SystemTable) {
 	_ram_top = (_ram_top + 0x1FFFFFULL) & ~0x1FFFFFULL;
 	_total_pages = _ram_top / PG;
 	_bmap_pages = pages_of((_total_pages + 7) >> 3);
-	Print(L"[BOOT]: ram top %x, %x pages, bitmap %x pages\r\n", _ram_top,
+	Print(L"[BOOT]: ram top %llx, %llx pages, bitmap %llx pages\r\n", _ram_top,
 	      _total_pages, _bmap_pages);
 
 	load_kernel(root);
@@ -551,8 +515,10 @@ efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE* SystemTable) {
 	      _kern_phys, _kern_pages, _kern_code_pages, _kern_entry);
 
 	_stack_phys = alloc_pages(LOW_TOP, KERNEL_STACK_PG, EfiLoaderData);
-	_stack_top = KSTACK_VBASE + KERNEL_STACK_PG * PG;
+	_stack_top = KERNEL_STACK_VBASE + KERNEL_STACK_PG * PG;
+
 	_bi_phys = alloc_pages(LOW_TOP, 1, EfiLoaderData);
+	_bootinfo = (boot_info_t*)(UINTN)_bi_phys;
 	_bmap_phys = alloc_pages(LOW_TOP, _bmap_pages, EfiLoaderData);
 	_bmap = (unsigned char*)(UINTN)_bmap_phys;
 
@@ -560,28 +526,32 @@ efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE* SystemTable) {
 	_mmap_phys = alloc_pages(LOW_TOP, _mmap_buf_pages, EfiLoaderData);
 	_mmap = (EFI_MEMORY_DESCRIPTOR*)(UINTN)_mmap_phys;
 
-	_bootinfo.mmap_vaddr = MMAP_VBASE;
-	_bootinfo.stack_top = _stack_top;
-	_bootinfo.identity_base = 0;
-	_bootinfo.kern_base = KERNEL_VBASE;
-	_bootinfo.kern_size = _kern_size;
-	_bootinfo.high_half = 1;
-	_bootinfo.bitmap_vaddr = PMMBMP_VBASE;
-	_bootinfo.bitmap_size = _bmap_pages * PG;
-	_bootinfo.mmap_paddr = _mmap_phys;
-	_bootinfo.kern_paddr = _kern_phys;
-	_bootinfo.kern_code_pg = _kern_code_pages;
-	_bootinfo.fb.base = KERNEL_FB_VBASE;
+	_pml4 = (pt_t*)(UINTN)alloc_pages(LOW_TOP, 1, EfiLoaderData);
+	build_identity(probe, size, desc_size);
+	keep_loader_mapped(probe, size, desc_size);
+
+	init_framebuf();
+	map_kernel();
+
+	_bootinfo->stack_top = _stack_top;
+	_bootinfo->identity_base = 0;
+	_bootinfo->kern_size = _kern_size;
+	_bootinfo->hight_half = 1;
+	_bootinfo->bitmap_size = _bmap_pages * PG;
+	_bootinfo->mmap_paddr = _mmap_phys;
+	_bootinfo->kern_paddr = _kern_phys;
+	_bootinfo->kern_code_pg = _kern_code_pages;
 
 	exit_boot();
 	build_bitmap();
-	_bootinfo.mmap_size = _mmap_size;
-	_bootinfo.mmap_dsize = _mmap_dsize;
-	_bootinfo.total_pages = _total_pages;
-	b_memcpy((void*)(UINTN)_bi_phys, &_bootinfo, sizeof(_bootinfo));
+	_bootinfo->mmap_size = _mmap_size;
+	_bootinfo->mmap_dsize = _mmap_dsize;
+	_bootinfo->total_pages = _total_pages;
+	_bootinfo->magic = BOOTINFO_MAGIC;
 
 	enable_nx();
 
-	tramp((unsigned long long)(UINTN)_pml4, _kern_entry, _bi_phys, _kern_phys, _stack_top);
+	tramp((unsigned long long)(UINTN)_pml4, _kern_entry, _bi_phys, _kern_phys,
+	      _stack_top);
 	return EFI_SUCCESS;
 }

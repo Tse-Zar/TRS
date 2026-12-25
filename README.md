@@ -1,20 +1,3 @@
-<<<<<<< HEAD
-# TRS - Tsezar Reaible System
-
-Microkernel system for x86_64 architecture
-
-![X86_64](https://shields.io)
-![C](https://shields.io)
-![Assembler](https://shields.io)
-
-About system
-
-Engineering project aimed at developing a stable microkernel/hybrid operating system based on the x86_64 architecture. Languages used: C - main language and NASM - working with hardware capabilities x86_64. Development start - September 3, 2026
-
-## Current system screen
-
-$ [0.1.4] (system.png)
-=======
 <div align="center">
   <div align="center">
   <img src="banner.svg" width="880" alt="TRS — Tsezar Reliable System">
@@ -208,6 +191,14 @@ trs.img
 
 ---
 
+<details>
+<summary><b>Литература</b></summary>
+
+* [Intel SDM Volume 3A](https://cdrdv2-public.intel.com/812386/253668-sdm-vol-3a.pdf) - Основная документация по x86_64 (part 1)
+
+* [OsDev Wiki](https://wiki.osdev.org/X86_Paging) - Википедия по созданию операционных системи
+</details>
+
 <div align="center">
 
 **TRS** · Tsezar Reliable System
@@ -215,4 +206,3 @@ trs.img
 <sub>[Tse-Zar](https://github.com/Tse-Zar) · TS3-Z4R</sub>
 
 </div>
->>>>>>> master

@@ -1,4 +1,5 @@
 #include <memory_paging.h>
+#include <bootinfo.h>
 
 static unsigned long long used_pages = 0ULL;
 static unsigned long long total_pages = 0ULL;
@@ -11,7 +12,7 @@ static unsigned long long* bitmap;
 #define BM_CLR(p) (bitmap[(p) >> 6] &= ~(1ULL << ((p) & 63)))
 
 void pmm_init(boot_info_t* bi) {
-	bitmap = (unsigned long long*)(bi->bitmap_vaddr);
+	bitmap = (unsigned long long*)(PMM_BM_VBASE);
 	total_pages = bi->total_pages;
 
 	if((total_pages + 7) >> 3 > bi->bitmap_size)

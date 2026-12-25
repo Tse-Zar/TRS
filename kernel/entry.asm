@@ -8,7 +8,6 @@
 [BITS 64]
 [GLOBAL _start]
 [EXTERN kmain]
-[EXTERN stack_guard_init]
 [extern __bss_start]
 [extern __bss_end]
 [extern __kernel_start]
@@ -17,7 +16,6 @@
 [extern __hdr_mem_pages]
 [extern __hdr_text_pages]
 [extern __hdr_entry_off]
-
 [section .head]
 kern_hdr:
     dd 0x5452534B
@@ -36,7 +34,7 @@ _start:
     out dx, al
 
     xor ebp, ebp
-    mov rbx, rdi
+    mov rdx, rdi
 
     cld
     lea rdi, [rel __bss_start]
@@ -45,8 +43,7 @@ _start:
     xor eax, eax
     rep stosb
 
-    call stack_guard_init
-    mov rdi, rbx
+    mov rdi, rdx
     call kmain
 hang:
     cli

@@ -22,7 +22,7 @@ const char* get_filename(const char* path) {
 	return slash ? (slash + 1) : path;
 }
 
-int start_proc(const char* path) {
+int startapp(const char* path) {
 	if((unsigned long long)(current + 1) > sizeof(procs) / sizeof(procs[0]))
 		return 0;
 	File file;
@@ -103,7 +103,7 @@ int start_proc(const char* path) {
 		free_page((void*)(app_stack + (i * PAGE_SIZE)));
 	}
 
-	current--;
+    current--;
 	return 0;
 }
 
