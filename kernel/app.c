@@ -81,6 +81,19 @@ int startapp(const char* path) {
 		return 123;
 	}
 
+	proc_t* proc = &procs[++current];
+	proc->img_base = loaded_addr;
+	proc->img_pages = img_pages;
+	proc->stack_base = app_stack;
+	proc->stack_pages = APP_STACK_SIZE / PAGE_SIZE;
+	const char* fname = get_filename(path);
+	if(fname) {
+		strcpy(proc->name, fname);
+		proc->name[sizeof(proc->name) - 1] = '\0';
+	} else {
+		proc->name[0] = '\0';
+	}
+
 	callapp((void*)loaded_addr, (void*)(app_stack + APP_STACK_SIZE));
 
 	for(unsigned long long i = 0; i < img_pages + APP_BSS_SLACK; ++i) {
@@ -90,6 +103,7 @@ int startapp(const char* path) {
 		free_page((void*)(app_stack + (i * PAGE_SIZE)));
 	}
 
+    current--;
 	return 0;
 }
 
